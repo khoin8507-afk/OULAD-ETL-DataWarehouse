@@ -1,0 +1,364 @@
+# Kiến trúc pipeline và thiết kế sản phẩm
+
+Thiết kế kỹ thuật ngày 29/11/2026, phục vụ lập trình ở Giai đoạn 3. Các sơ đồ, module, cấu hình và cơ chế triển khai trong tài liệu này là dự kiến. Hiện sản phẩm đã chạy gồm profiling và phân tích độ nhạy dữ liệu trùng. Mô hình dữ liệu nguồn và chính sách xử lý chi tiết ở [Data Dictionary](data_dictionary.md) và [quy tắc chất lượng](data_quality_rules.md).
+
+## Luồng logic
+
+```mermaid
+flowchart LR
+    CSV["OULAD CSV chỉ đọc"] --> EXT["Python Extract và source manifest"]
+    EXT --> B["Bronze Parquet"]
+    B --> CV["Cleaning và Validation"]
+    CV --> HM["HMAC SHA-256"]
+    HM --> S["Silver Parquet"]
+    S --> DBT["dbt + DuckDB build bản mới"]
+    DBT --> G["Gold Parquet và DuckDB snapshot"]
+    G --> GATE{"Kiểm định và đối soát đạt?"}
+    GATE -->|Có| PUB["Publish manifest và serving snapshot"]
+    PUB --> BI["Apache Superset"]
+    GATE -->|Không| HOLD["Giữ bản phục vụ trước và báo lỗi"]
+    CV --> Q["Quarantine hạn chế truy cập"]
+    GX["Great Expectations và SQL metrics"] -.-> CV
+    GX -.-> GATE
+    PC["Prefect Cloud"] -.-> W["Worker cục bộ"]
+    W -.-> EXT
+    W -.-> CV
+    W -.-> DBT
+    W -.-> GATE
+```
+
+MinIO lưu Parquet ở cả ba lớp và manifest theo phiên bản. DuckDB là engine xử lý và bản cơ sở dữ liệu phục vụ truy vấn, không phải dịch vụ database có cổng mạng riêng. Superset cần adapter SQLAlchemy DuckDB và quyền đọc tệp snapshot. Báo cáo chất lượng tự động được tạo theo từng run, kể cả run thất bại.
+
+## Triển khai dự kiến trong Docker Compose
+
+```mermaid
+flowchart TB
+    CLOUD["Prefect Cloud API và lịch chạy"] <-->|HTTPS outbound| WORKER["prefect-worker"]
+    subgraph LOCAL["Máy thực nghiệm và mạng Compose"]
+        WORKER --> JOB["Python + DuckDB + dbt + GX trong môi trường thực thi"]
+        RAW["Mount data/raw chỉ đọc"] --> JOB
+        SECRET["Secret HMAC và S3 mount chỉ đọc"] --> JOB
+        JOB <-->|S3 API| MINIO["MinIO và volume dữ liệu"]
+        JOB --> BUILD["Volume build riêng từng run"]
+        BUILD --> SNAP["Volume serving chứa snapshot bất biến"]
+        SNAP -->|Mount chỉ đọc| SUPER["Superset + duckdb-engine"]
+        META["Metadata DB của Superset"] --- SUPER
+    end
+```
+
+Worker process chạy trong một container có đầy đủ runtime, lấy công việc từ work pool và khởi chạy tiến trình con. Cách này tránh yêu cầu Docker socket cho worker ở nguyên mẫu. Work pool và loại worker phải khớp deployment. Nếu chọn worker Docker tạo container độc lập sau này, phải thiết kế thêm quyền socket và networking, không mặc định dùng cấu hình process cho Docker worker. Worker phải online và có mạng ra Cloud để nhận lịch. [Tài liệu worker Prefect](https://www.prefect.io/docs/v3/concepts/workers)
+
+Metadata DB của Superset là dịch vụ vận hành nội bộ theo cấu hình được phiên bản Superset hỗ trợ; nó không thay thế kho DuckDB. Cần chốt image và yêu cầu metadata trước Compose chính thức. MinIO, worker và Superset ở cùng mạng nội bộ; cổng giao diện chỉ mở theo nhu cầu thực nghiệm. Credentials S3 và Prefect cấp riêng theo vai trò.
+
+### Trách nhiệm từng thành phần
+
+| Thành phần | Đầu vào và đầu ra | Trách nhiệm |
+|---|---|---|
+| Python Extract | CSV → Bronze Parquet và manifest | Header, checksum, kiểu lexical, source_row_number, ghi theo lô |
+| Python Transform | Bronze → bảng typed trong vùng xử lý | Chuẩn hóa có mapping, gắn cờ, giữ lý do cách ly |
+| Great Expectations | Batch/SQL metric → validation result | Suite kiểm tra theo rule ID, tổng hợp ERROR/WARNING/INFO |
+| HMAC-SHA-256 | id_student chuẩn → student_key | Liên kết xuyên bảng, loại định danh thô khỏi Silver/Gold |
+| MinIO/Parquet | Object có version path | Lưu cả ba lớp, manifest và báo cáo máy đọc được |
+| dbt + DuckDB | Silver → dimension/fact/mart Gold | SQL có kiểm thử, build full refresh theo version ở nguyên mẫu |
+| Prefect Cloud/worker | Deployment → run và task state | Lịch, retry giới hạn, dependency, timeout, thông báo |
+| Docker Compose | Image và volume → môi trường tái lập | Phiên bản, healthcheck, mạng, mount và secrets |
+| Superset | Snapshot DuckDB → dataset/chart | Chỉ đọc version đã publish, bộ lọc đợt mở và tuần |
+
+DuckDB có mô hình truy cập một writer process hoặc nhiều reader process ở chế độ chỉ đọc. Tránh chia sẻ tệp đang được dbt ghi cho Superset. [Tài liệu concurrency DuckDB](https://www.duckdb.org/docs/2.0/connect/concurrency)
+
+## Hợp đồng lưu trữ và công bố
+
+Dự kiến dùng bucket nội bộ oulad với các prefix bên dưới. Đây là thiết kế path, chưa tạo bucket.
+
+```text
+bronze/source_version=<source_hash>/table=<table>/part-00000.parquet
+silver/dataset_version=<version>/table=<table>/part-00000.parquet
+gold/dataset_version=<version>/table=<table>/part-00000.parquet
+manifests/dataset_version=<version>/bronze.json
+manifests/dataset_version=<version>/silver.json
+manifests/dataset_version=<version>/gold.json
+quality/run_id=<run_id>/validation.json
+quarantine/run_id=<run_id>/table=<table>/part-00000.parquet
+published/current.json
+```
+
+source_hash là SHA-256 của manifest chuẩn gồm tên và checksum bảy tệp theo thứ tự cố định. dataset_version phụ thuộc source_hash, phiên bản schema, mapping, policy trùng, KPI, key_version và code commit. run_id xác định một lần thực thi và không tham gia khóa nghiệp vụ. Các part có số thứ tự theo batch, tránh nhiều partition rất nhỏ theo từng sinh viên. Chỉ thêm partition đợt mở ở bảng lớn khi thực nghiệm chứng minh có lợi.
+
+Bronze giữ các cột gốc dạng VARCHAR nullable và metadata nguồn. Silver giữ schema có kiểu, student_key, lineage và quality flags. Gold chứa bảng chiều, sự kiện và mart theo schema đã định. Không ghi định danh thô vào object key hoặc tên tệp. Parquet Bronze vẫn chứa mã nguồn nên được phân quyền chặt như quarantine.
+
+### Trình tự commit một bản dữ liệu
+
+1. Acquire lock toàn pipeline, bảo đảm một writer. Snapshot input và tính source_hash.
+2. Nếu version đã publish và các checksum còn đúng, xác nhận đã có kết quả rồi kết thúc.
+3. Ghi vào version riêng. Retry ghi cùng object bằng cùng nội dung hoặc xác minh checksum đã có, không append lại CSV vào bảng cũ.
+4. Kiểm tra đủ part, count, sum, FK, schema, HMAC và validation result. Nếu ERROR, run thất bại và giữ current.json cũ.
+5. Build DuckDB snapshot cục bộ riêng, đóng mọi connection writer, kiểm tra đọc lại chỉ đọc và hash.
+6. Hoàn tất Gold manifest rồi cập nhật current.json bằng một PUT object duy nhất dưới khóa writer. Đây là điểm commit logic của MinIO; không coi thao tác đổi tên cả prefix là giao dịch.
+7. Serving tải đủ snapshot vào tên tệp version bất biến, kiểm tra hash trước khi cập nhật dataset URI của Superset. Nếu cập nhật serving lỗi, Superset tiếp tục dùng version trước và run ghi serving_failed. API/cấu hình cập nhật URI và pool reader cần thử nghiệm trước triển khai.
+
+Idempotency dựa trên version và replace bản build, không dựa vào DISTINCT toàn bảng để che lỗi chạy lại. Bản snapshot cũ còn tồn tại cho reader đang dùng và rollback. Retention/garbage collection sẽ thiết kế khi có nhu cầu dung lượng; không xóa nguồn ở nguyên mẫu.
+
+### Superset đọc kho DuckDB
+
+Cài duckdb-engine vào image Superset tương thích. URI Linux bên trong container theo dạng duckdb:////warehouse/releases/<version>/analytics.duckdb. Cấu hình access_mode=READ_ONLY qua connect_args được adapter hỗ trợ và mount filesystem chỉ đọc. Chốt cách truyền connect_args bằng smoke test của phiên bản được chọn. [Tài liệu DuckDB trong Superset](https://superset.apache.org/user-docs/databases/supported/duckdb/)
+
+Tệp DuckDB nằm trên volume phục vụ cục bộ; không mở trực tiếp file database có writer trên MinIO. Parquet Gold vẫn được lưu trong MinIO, snapshot vật lý chứa bảng Gold cần để serving hoạt động ổn định. Tránh yêu cầu Superset đọc secrets S3. Kiểm tra nhiều reader, kiểu BIGINT/DECIMAL, bộ lọc tuần dạng số và connection cache; không dùng time grain ngày lịch mặc định cho relative_day.
+
+## Giả danh hóa và quản lý khóa
+
+Dự kiến dùng thư viện hmac và hashlib trong Python. Tạo khóa ngẫu nhiên tối thiểu 32 byte qua nguồn entropy của hệ điều hành ở bước triển khai. Secret nằm trong tệp ngoài Git, mount chỉ đọc vào worker. Prefect Cloud chỉ lưu trạng thái và metadata tổng hợp; không truyền dữ liệu học sinh hoặc HMAC secret trong parameter/log.
+
+Canonicalization là ép id_student đã được kiểm định thành chuỗi số thập phân không dấu cộng và không zero đầu. Message UTF-8 dùng dạng oulad:student:<canonical_id>. student_key = HMAC-SHA-256(key, message).hexdigest(). Dùng cùng domain và key_version xuyên các bảng để giữ FK. Nếu nhiều biểu diễn lexical hội tụ vào một id, cần thống kê và kiểm tra ngữ nghĩa trước publish.
+
+Manifest lưu key_version không bí mật. Khi đổi khóa, xây lại đồng bộ mọi bảng Silver/Gold thành version mới, không join dữ liệu khác key_version. Kiểm tra determinism, khác khóa cho kết quả khác, đủ 64 ký tự hex và số distinct không sụt sau ánh xạ. Không lưu bảng mapping thô ở Gold. HMAC là giả danh hóa; dữ liệu liên kết vẫn cần hạn chế truy cập. [RFC 2104 về cấu trúc HMAC](https://datatracker.ietf.org/doc/html/rfc2104)
+
+## Star Schema dự kiến
+
+```mermaid
+erDiagram
+    dim_student ||--o{ fact_activity_daily : student
+    dim_course ||--o{ fact_activity_daily : offering
+    dim_resource ||--o{ fact_activity_daily : resource
+    dim_relative_day ||--o{ fact_activity_daily : day
+    dim_student ||--o{ fact_enrollment : student
+    dim_course ||--o{ fact_enrollment : offering
+    dim_student {
+        string student_key PK
+        string key_version
+    }
+    dim_course {
+        string course_key PK
+        string code_module
+        string code_presentation
+        int module_presentation_length
+    }
+    dim_resource {
+        string resource_key PK
+        string course_key FK
+        bigint id_site
+        string activity_type
+        int week_from
+        int week_to
+    }
+    dim_relative_day {
+        int relative_day PK
+        int week_index
+        int week_number
+    }
+    fact_activity_daily {
+        string student_key PK,FK
+        string course_key PK,FK
+        string resource_key PK,FK
+        int relative_day PK,FK
+        bigint clicks
+        bigint source_row_count
+        boolean eligible_day
+    }
+    fact_enrollment {
+        string student_key PK,FK
+        string course_key PK,FK
+        int date_registration
+        int date_unregistration
+        boolean registration_date_unknown
+    }
+```
+
+| Bảng | Grain và khóa duy nhất | Nguồn |
+|---|---|---|
+| dim_student | Một mã giả danh trong một key_version của dataset; student_key | studentRegistration, đối soát studentVle |
+| dim_course | Một module–presentation; course_key và unique hai mã | courses |
+| dim_resource | Một học liệu–đợt mở; resource_key và unique course_key/id_site | vle |
+| dim_relative_day | Một giá trị ngày tương đối; relative_day | Miền ngày của nguồn và ngày lịch học tương đối |
+| fact_enrollment | Một sinh viên–đợt mở; unique student_key/course_key | studentRegistration |
+| fact_activity_daily | Một sinh viên–đợt mở–học liệu–ngày; bốn khóa FK | studentVle SUM theo K đã được người dùng phê duyệt |
+| mart_weekly_engagement | Một đợt mở–tuần, triển khai view hoặc bảng dbt | Hai fact và dimension |
+| mart_weekly_resource | Một đợt mở–tuần–activity_type | activity fact và dim_resource |
+
+course_key và resource_key là khóa ổn định từ SHA-256 của JSON array chuẩn gồm mã nguồn tương ứng. JSON array tránh va chạm do nối chuỗi thiếu delimiter. Giữ natural key và kiểm tra một–một khóa surrogate. student_key đồng thời là khóa dim_student theo version, không thêm dãy số không ổn định giữa lần chạy.
+
+Join activity–resource còn kiểm tra course_key khớp để tránh gán tài nguyên sai đợt mở. Trường course_key trong dim_resource phục vụ ràng buộc; truy vấn star chính join fact đến từng dimension. Không join trực tiếp hai fact để lấy mẫu số vì dễ nhân bản. Tổng hợp mỗi fact riêng trước khi nối theo đợt mở–tuần. Không cộng distinct sinh viên qua ngày hoặc qua đợt mở để tuyên bố số người duy nhất toàn trường.
+
+assessments/studentAssessment/studentInfo vẫn có thể ở Silver bổ sung để kiểm định. Fact kết quả học tập và phân tích nhân khẩu học chưa thuộc mô hình tối thiểu của bảy KPI.
+
+## Hợp đồng thời gian và tập đủ điều kiện
+
+- Chỉ số tuần w = floor(relative_day / 7). Ngày 0..6 là week_index 0, hiển thị tuần 1. Ngày −1 thuộc tuần −1, không dùng phép chia nguyên cắt về 0.
+- KPI chính dùng ngày d trong [0, module_presentation_length], bao gồm hai đầu. Sau yêu cầu kiểm tra trước khi chốt, phân tích thực tế xác nhận 9.551 click đủ điều kiện ở ngày length; chọn bao gồm ngày này để giữ các hoạt động cuối khóa trong phạm vi sản phẩm. Đây là quy ước sản phẩm được chốt sau kiểm tra, không suy ra ngày lịch từ độ dài khóa. Tuần cuối có thể ít hơn bảy ngày.
+- Sinh viên đủ điều kiện tại ngày d nếu date_registration có giá trị và date_registration <= d, đồng thời date_unregistration NULL hoặc d < date_unregistration. Ngày hủy bị loại khỏi cửa sổ theo thiết kế.
+- Mẫu số tuần E là số sinh viên có ít nhất một ngày đủ điều kiện trong tuần. Đăng ký hoặc hủy giữa tuần được xét theo từng ngày. Hủy trước ngày 0 có thể tạo cửa sổ rỗng.
+- 45 dòng thiếu ngày đăng ký giữ trong Silver, có cờ unknown, được báo coverage riêng và loại khỏi cả tử/mẫu KPI đủ điều kiện vì chưa xác định được cửa sổ; không suy ngày từ click đầu tiên. 93 Withdrawn thiếu ngày hủy dùng cửa sổ mở theo dữ liệu lịch và gắn WARNING.
+- Tương tác trước khóa hoặc ngoài cửa sổ đăng ký được giữ cho đối soát nguồn nhưng không vào KPI chính. Báo cáo phải ghi tổng click nguồn và tổng đủ điều kiện, cùng số lượng bị lọc theo lý do.
+- Khi E=0, Active Student Rate là NULL. Khi Active Students=0, hai trung bình là NULL; Total Clicks và Inactive Students vẫn có thể bằng 0.
+- activity_type là chiều phân nhóm Resource Engagement. Bộ lọc chuẩn của bảy KPI là module, presentation, week; nếu thêm filter tài nguyên cho KPI khác phải ghi lại ngữ nghĩa mẫu số.
+
+Người dùng đã phê duyệt multiplicity/SUM, tuần bắt đầu ngày 0, giữ ngày âm, biên hủy loại trừ, population có ít nhất một ngày hợp lệ, NULL ngày đăng ký và lịch tài nguyên unknown. Ngày tương đối được giữ riêng với ngày lịch thực. Kết quả kiểm tra biên cuối khóa được ghi ở data_quality_rules.md.
+
+## Bảy KPI theo tuần
+
+Gọi C là tổng click đủ điều kiện, A là số sinh viên có tổng click dương trong phạm vi hợp lệ của tuần, D là số cặp sinh viên–ngày có tổng click dương trong phạm vi hợp lệ, E là số sinh viên còn đăng ký ít nhất một ngày trong tuần. Dữ liệu click hợp lệ là số nguyên dương; dòng sai điều kiện bị xử lý bởi quality gate, không tự cộng vào C hoặc biến thành sinh viên hoạt động. Tất cả tính riêng từng module–presentation–week.
+
+| KPI | Công thức | Nguồn và đối soát | Biểu đồ dự kiến |
+|---|---|---|---|
+| Total Clicks | C = SUM(clicks) | studentVle và cửa sổ studentRegistration/courses; SQL SUM theo cùng filter | Đường theo tuần |
+| Active Students | A = COUNT DISTINCT student_key có tổng click hợp lệ > 0 | Tập người học trong click đủ điều kiện; không đếm số dòng fact | Đường hoặc cột |
+| Active Student Rate | 100 × A / NULLIF(E,0) | E lấy độc lập từ đăng ký; đối soát A <= E | Đường phần trăm |
+| Average Clicks per Active Student | C / NULLIF(A,0) | C và A cùng tập đủ điều kiện | Đường |
+| Average Active Days | D / NULLIF(A,0) | Tổng ngày DISTINCT từng người trong tuần; không đếm nhiều tài nguyên cùng ngày | Đường, tối đa 7 |
+| Resource Engagement | C_type và 100 × C_type / NULLIF(C,0) | Join vle đúng đợt mở; SUM C_type = C | Cột chồng, có số click và tỷ trọng |
+| Inactive Students | E − A | Anti-join đăng ký tuần với tập hoạt động tương đương | Cột theo tuần |
+
+Ảnh hưởng trùng đến C và C_type đã đo. DISTINCT giữ A, D, E nên tỷ lệ và số không hoạt động giữ nguyên, còn C/A giảm. SUM theo K giữ mọi thành phần với cùng bộ lọc. KPI chính chưa được công bố thành dashboard.
+
+### SQL tham chiếu để kiểm chứng thiết kế
+
+SQL dưới chạy trong DuckDB với các view typed do register() của profiler cung cấp. Đây là truy vấn kiểm chứng trên nguồn, các mã người học chỉ tồn tại trong vùng xử lý cục bộ. SQL Gold sẽ thay id_student bằng student_key và mã đợt bằng dimension key tương ứng. Không xuất hàng định danh.
+
+```sql
+CREATE TEMP TABLE design_eligible_days AS
+SELECT r.code_module, r.code_presentation, r.id_student, d.date,
+       floor(d.date / 7.0)::INTEGER AS week_index
+FROM studentRegistration r
+JOIN courses c USING (code_module, code_presentation)
+CROSS JOIN LATERAL range(0, c.module_presentation_length + 1) d(date)
+WHERE r.date_registration IS NOT NULL
+  AND d.date >= r.date_registration
+  AND (r.date_unregistration IS NULL OR d.date < r.date_unregistration);
+
+CREATE TEMP TABLE design_weekly_population AS
+SELECT code_module, code_presentation, week_index,
+       count(DISTINCT id_student) AS eligible_students
+FROM design_eligible_days GROUP BY ALL;
+
+CREATE TEMP TABLE design_activity_by_day AS
+SELECT code_module, code_presentation, id_student, date, sum(sum_click) AS clicks
+FROM studentVle
+WHERE sum_click > 0
+GROUP BY ALL
+HAVING sum(sum_click) > 0;
+
+CREATE TEMP TABLE design_weekly_activity AS
+SELECT e.code_module, e.code_presentation, e.week_index,
+       sum(a.clicks) AS total_clicks,
+       count(DISTINCT e.id_student) AS active_students,
+       count(*) AS active_student_days
+FROM design_eligible_days e
+JOIN design_activity_by_day a USING (code_module, code_presentation, id_student, date)
+GROUP BY ALL;
+
+CREATE TEMP TABLE design_weeks AS
+SELECT c.code_module, c.code_presentation, w.week_index
+FROM courses c
+CROSS JOIN LATERAL range(0, floor(c.module_presentation_length / 7.0)::INTEGER + 1) w(week_index);
+
+CREATE TEMP TABLE design_weekly_kpis AS
+SELECT w.*, coalesce(a.total_clicks, 0) AS total_clicks,
+       coalesce(a.active_students, 0) AS active_students,
+       100.0 * coalesce(a.active_students, 0) / nullif(p.eligible_students, 0) AS active_rate,
+       a.total_clicks * 1.0 / nullif(a.active_students, 0) AS avg_clicks_per_active,
+       a.active_student_days * 1.0 / nullif(a.active_students, 0) AS avg_active_days,
+       coalesce(p.eligible_students, 0) - coalesce(a.active_students, 0) AS inactive_students
+FROM design_weeks w
+LEFT JOIN design_weekly_population p USING (code_module, code_presentation, week_index)
+LEFT JOIN design_weekly_activity a USING (code_module, code_presentation, week_index);
+
+SELECT * FROM design_weekly_kpis ORDER BY code_module, code_presentation, week_index;
+```
+
+Truy vấn Resource Engagement dùng cùng điều kiện đủ tư cách ở mức ngày; sum_click cộng từ dòng nguồn là tương đương SUM theo K với join học liệu duy nhất. Các bước trung gian được materialize vào bảng tạm để tránh việc inline và tính lại các join lớn khi truy vấn KPI nhiều lần.
+
+```sql
+WITH by_resource AS (
+    SELECT a.code_module, a.code_presentation,
+           floor(a.date / 7.0)::INTEGER AS week_index, v.activity_type,
+           sum(a.sum_click) AS resource_clicks
+    FROM studentVle a
+    JOIN studentRegistration r USING (code_module, code_presentation, id_student)
+    JOIN courses c USING (code_module, code_presentation)
+    JOIN vle v USING (code_module, code_presentation, id_site)
+    WHERE a.date BETWEEN 0 AND c.module_presentation_length
+      AND a.sum_click > 0
+      AND r.date_registration IS NOT NULL AND a.date >= r.date_registration
+      AND (r.date_unregistration IS NULL OR a.date < r.date_unregistration)
+    GROUP BY a.code_module, a.code_presentation, week_index, v.activity_type
+)
+SELECT b.*, 100.0 * b.resource_clicks / nullif(k.total_clicks, 0) AS resource_share_pct
+FROM by_resource b
+JOIN design_weekly_kpis k USING (code_module, code_presentation, week_index)
+ORDER BY b.code_module, b.code_presentation, b.week_index, b.activity_type;
+```
+
+## Xử lý lỗi và logging
+
+Mỗi task có trạng thái pending/running/succeeded/failed/quarantined theo run_id và task_id; run có thêm published hoặc serving_failed. Log JSON gồm version, table, batch, số dòng vào/ra/cách ly, rule_id, thời lượng, retry_count và mã lỗi. Không log dữ liệu từng sinh viên hoặc credential. Bản báo cáo tổng hợp có nội dung thống kê ổn định, metadata thời gian tách riêng.
+
+Lỗi mạng/MinIO có retry hữu hạn và exponential backoff; lỗi schema, checksum, FK, HMAC hoặc đối soát có nguyên nhân dữ liệu không được retry mù. Failed task phải để lại manifest chưa hoàn tất và báo cáo lỗi kỹ thuật. Warning nghiệp vụ cần baseline và người phê duyệt, không tự chuyển ERROR thành WARNING chỉ để công bố được.
+
+Quarantine là nơi cách ly để điều tra, không đồng nghĩa xóa dữ liệu. Cổng publish kiểm tra reconciliation cả accepted và quarantined, lượng click thiếu khỏi KPI theo lý do, và policy đã được duyệt. Version nguồn đang phân tích chưa được công bố thành Gold.
+
+## Cấu trúc module và cấu hình Giai đoạn 3
+
+Giữ bộ khung hiện có. Các đường dẫn sau là đề xuất triển khai theo thứ tự, chưa tạo placeholder.
+
+```text
+src/extract/oulad.py           CSV strict, batch, source manifest, Bronze writer
+src/transform/normalize.py     typed schema, mappings, time flags
+src/transform/pseudonymize.py  HMAC canonicalization và key_version
+src/quality/validate.py        SQL metrics, GX suites, quarantine counts
+src/load/storage.py            S3/Parquet, manifest, versioned object writes
+src/load/publish.py            quality gate và serving manifest
+config/schema.json            schema_version và type/null contracts
+config/quality_rules.json     rule IDs, severity, thresholds
+config/pipeline.json           paths, batch size, policies, KPI version
+scripts/run_pipeline.py        local entry point
+flows/oulad_flow.py            Prefect wrapper của local entry point
+dbt/                          models, tests và profile mẫu không có secret
+docker/                       image definitions, dependency locks
+compose.yaml                  MinIO, worker/runtime, serving ở mốc phù hợp
+tests/                        unit, fixture, integration và recovery tests
+```
+
+Cấu hình không bí mật khai báo theo version. Runtime environment dự kiến dùng OULAD_RAW_DIR, S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY, S3_SECRET_KEY, HMAC_KEY_FILE, HMAC_KEY_VERSION, PREFECT_API_URL và PREFECT_API_KEY. .env.example chỉ ghi giá trị mẫu. Không mặc định cho phép script profiling hiện tại tự đọc .env; nó đang dùng CLI --raw.
+
+## Thứ tự triển khai và điều kiện kiểm chứng
+
+| Bước | Sản phẩm triển khai tiếp theo | Điều kiện đạt |
+|---|---|---|
+| 1 | Ghi duplicate_policy, lịch đăng ký, NULL và KPI version đã được duyệt | Áp dụng các quyết định người dùng và kết quả kiểm tra biên; ghi vào cấu hình phiên bản trước khi chạy ETL |
+| 2 | Chọn phiên bản, build image, Compose tối thiểu MinIO + Python | Healthcheck đạt, quyền volume, S3 put/get Parquet, restart giữ dữ liệu |
+| 3 | Extract theo lô và Bronze manifest | Count/checksum khớp, run lại không tăng số dòng |
+| 4 | Normalize, flags, quarantine, HMAC, Silver | FK giữ, định danh thô bị loại, lỗi nghiêm trọng chặn publish |
+| 5 | dbt/DuckDB, Gold và đối soát KPI | Fact grain duy nhất, C/A/D/E đúng theo contract |
+| 6 | Prefect worker và lịch | Retry/recovery, chạy khi worker offline/online được ghi nhận đúng |
+| 7 | Snapshot read-only và Superset | Nhiều reader, chuyển version và rollback đúng |
+
+Tháng 01 ưu tiên bước 1–3 và tiền xử lý ban đầu theo đề cương. Các phần Gold, giả danh hóa, Prefect và dashboard tiếp tục theo mốc tháng 02–04 và sau phê duyệt.
+
+### Ma trận rủi ro cần thử trước khi cài stack
+
+| Hạng mục | Kiểm chứng cần thực hiện |
+|---|---|
+| Python 3.14 hiện tại và các image Linux | Wheel, dependency của dbt-duckdb, GX, Prefect, Superset; chốt runtime được tất cả hỗ trợ trong từng image, không tự nâng cấp Python hệ thống |
+| MinIO distribution và S3 | Chốt image/tag có thể lấy và điều kiện sử dụng, endpoint/path-style/TLS, quyền bucket, atomic PUT manifest; tài liệu community có redirect sang AIStor cần kiểm tra đúng distribution |
+| DuckDB đọc S3 | httpfs và extension pinning, credential scope, checksum/ETag multipart không đánh đồng với SHA-256 |
+| dbt-duckdb | Cặp phiên bản adapter/dbt/DuckDB, Parquet materialization và đọc snapshot |
+| Great Expectations | Data source hỗ trợ thực tế, metric SQL trên DuckDB, batch không làm đầy RAM |
+| Prefect Cloud | Work pool type, network outbound, secrets và limits theo tài khoản hiện có |
+| Superset | duckdb-engine, SQLAlchemy, read_only connect_args, shared read-only volume và URI refresh |
+| Windows + Docker | Linux-container backend, bind mounts, permission spill và timezone |
+| Số học | Click aggregate BIGINT/DECIMAL đủ miền, distinct người học không cộng gộp sai |
+
+Các tính năng này chưa có integration test. Tài liệu GX và dbt chỉ là căn cứ chọn điểm tích hợp, không xác nhận môi trường hiện tại tương thích. [GX Expectations](https://docs.greatexpectations.io/docs/core/define_expectations/create_an_expectation/), [dbt DuckDB setup](https://docs.getdbt.com/docs/local/connect-data-platform/duckdb-setup)
+
+## Phương án đánh giá kỹ thuật dự kiến
+
+| Mục tiêu | Kịch bản và dữ liệu | Chỉ số | Tiêu chí thành công đề xuất |
+|---|---|---|---|
+| Phát hiện lỗi | Bản sao fixture với lỗi khóa, FK, cú pháp click, NULL, ngày và miền; ground truth theo ID lỗi | TP/FP/FN, precision, recall từng rule | 100% lỗi thuộc contract được phát hiện; INFO ngày âm hợp lệ không bị coi ERROR |
+| Độ chính xác chuyển đổi | Nguồn và từng lớp, partition/đợt mở, known exclusions | Count, sum clicks, distinct keys và student-day | Sai lệch 0 theo policy, accepted + quarantine = input |
+| Tái lập | Cùng checksum, code, key_version và config chạy hai lần; dừng giữa ghi và retry | Canonical table hashes, row counts, published version | Không tăng dòng, thống kê khớp; timestamp/Parquet byte order không buộc giống |
+| HMAC | Fixture id có cùng canonical, khác key; join liên bảng | Determinism, distinct count, FK, schema scan | Mọi id liên kết nhất quán, không còn id_student, đổi khóa xây version mới |
+| KPI | SQL độc lập trên CSV với công thức đã duyệt; trường hợp zero, tuần âm, hủy giữa tuần | C/A/D/E, C_type, tỷ lệ và trung bình | Số đếm/tổng khớp tuyệt đối, tỷ lệ lệch <= 1e-9 trước làm tròn hiển thị |
+| Hiệu năng | Cùng câu hỏi/kết quả trên CSV và Gold, cùng thread/memory; ghi phần cứng; 1 warmup + 5 lần đo | Median, p95, RAM peak, wall time | Báo số thực và speedup; mục tiêu median Gold nhanh hơn CSV, chưa khẳng định |
+| Vận hành | MinIO restart, task timeout, worker mất mạng, lỗi publish và serving reader đang mở | Recovery time, trạng thái, số lần công bố sai | 0 publish bản lỗi, bản trước vẫn đọc được, retry giữ idempotency |
+
+Tách cache nóng/lạnh, ghi rõ cách kiểm soát cache khả thi trên máy. Tránh gọi lần query đầu tiên là cold-cache nếu chưa kiểm soát OS cache. Kết quả sẽ lưu reports/experiments theo run_id, nguồn checksum và code commit; không tạo kết quả giả cho thử nghiệm chưa chạy.

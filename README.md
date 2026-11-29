@@ -46,7 +46,29 @@ scripts/         Lệnh hỗ trợ
 
 Khi triển khai pipeline, dự kiến dùng Python và Prefect để điều phối, Great Expectations để kiểm tra chất lượng, HMAC-SHA-256 để giả danh hóa, Parquet và MinIO để lưu trữ, dbt và DuckDB để xây kho dữ liệu, Apache Superset để trực quan hóa và Docker Compose để đóng gói môi trường.
 
-## Lộ trình
+## Trạng thái sản phẩm ngày 29/11/2026
+
+- Đã thực thi Data Profiling trên bảy CSV, xác minh 10.900.970 bản ghi, checksum và kiểm thử nguồn.
+- Đã bổ sung phân tích chỉ đọc dữ liệu trùng studentVle. Đã chạy tám bài kiểm thử, kiểm tra biên cuối khóa và SQL tham chiếu KPI trên dữ liệu thực.
+- Bộ thiết kế Giai đoạn 2 đã được chốt cho phần sản phẩm kỹ thuật. Người dùng đã duyệt giữ multiplicity Bronze/Silver, SUM tại Gold, tuần bắt đầu ngày 0, biên hủy loại trừ và chính sách NULL. Sau kiểm tra 9.551 click đủ điều kiện ở ngày cuối khóa, cửa sổ KPI bao gồm ngày length. Chỉ đếm hoạt động có tổng click hợp lệ dương; sổ đối soát click nằm trong tài liệu chất lượng.
+
+| Tài liệu | Nội dung |
+|---|---|
+| [Data Dictionary](docs/data_dictionary.md) | 43 trường, grain, khóa, NULL và ERD bảy bảng |
+| [Quy tắc chất lượng](docs/data_quality_rules.md) | Rule IDs, mức nghiêm trọng, phân tích trùng và policy đề xuất |
+| [Kiến trúc](docs/architecture.md) | Pipeline, storage, HMAC, publish gate, Star Schema, KPI, SQL và module kế tiếp |
+| [Tiến độ](docs/research_progress.md) | Minh chứng kiểm tra, quyết định cần xác nhận và điều kiện sang Giai đoạn 3 |
+
+Chạy lại phân tích bổ sung từ gốc repo bằng môi trường hiện có.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.analyze_student_vle
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Kết quả tổng hợp nằm tại [analysis.json](reports/student_vle_analysis/analysis.json), gồm các phương án xử lý, số liệu theo tuần và loại tài nguyên, miền phân loại và checksum nguồn. Phân tích giữ nguyên CSV nguồn. Các thành phần ETL, Compose, MinIO, dbt, Prefect và Superset đang ở mức thiết kế.
+
+## Lộ trình triển khai
 
 Xem [hướng dẫn chạy và đối soát Data Profiling](docs/data_profiling.md) để khảo sát bảy CSV.
 
