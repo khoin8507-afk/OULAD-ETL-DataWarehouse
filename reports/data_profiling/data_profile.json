@@ -1,0 +1,1254 @@
+{
+  "tables": {
+    "assessments": {
+      "bytes": 8200,
+      "sha256": "8cc738fb88ad760571d6f2a23059bfee0ffcae3bcd830514c9cbd5c6d5a046f1",
+      "rows": 206,
+      "columns": 6,
+      "candidate_key": [
+        "id_assessment"
+      ],
+      "key_missing_or_invalid_rows": 0,
+      "key_duplicate_excess": 0,
+      "exact_duplicate_excess": 0,
+      "column_profile": {
+        "code_module": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "code_presentation": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "id_assessment": {
+          "type": "BIGINT",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "assessment_type": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "date": {
+          "type": "BIGINT",
+          "nulls": 11,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {
+            "expected": 11,
+            "unexpected": 0
+          },
+          "min": "12",
+          "max": "261"
+        },
+        "weight": {
+          "type": "DECIMAL(18,6)",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {},
+          "min": "0.000000",
+          "max": "100.000000"
+        }
+      },
+      "checks": [
+        {
+          "rule": "code_module.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_module.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_presentation.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_presentation.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "id_assessment.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "id_assessment.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "assessment_type.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "assessment_type.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "date.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "date.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "weight.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "weight.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "candidate_key_missing_or_invalid",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "candidate_key_duplicate_excess",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "exact_duplicate_excess",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "assessment_type_domain",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "weight_range",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "negative_deadline",
+          "rows": 0,
+          "status": "PASS"
+        }
+      ]
+    },
+    "courses": {
+      "bytes": 526,
+      "sha256": "4f16eee7454b15e109b0a21a0e43be820e6846ed6f9301bb7feb5ab5ad737a75",
+      "rows": 22,
+      "columns": 3,
+      "candidate_key": [
+        "code_module",
+        "code_presentation"
+      ],
+      "key_missing_or_invalid_rows": 0,
+      "key_duplicate_excess": 0,
+      "exact_duplicate_excess": 0,
+      "column_profile": {
+        "code_module": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "code_presentation": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "module_presentation_length": {
+          "type": "BIGINT",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {},
+          "min": "234",
+          "max": "269"
+        }
+      },
+      "checks": [
+        {
+          "rule": "code_module.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_module.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_presentation.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_presentation.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "module_presentation_length.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "module_presentation_length.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "candidate_key_missing_or_invalid",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "candidate_key_duplicate_excess",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "exact_duplicate_excess",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "nonpositive_length",
+          "rows": 0,
+          "status": "PASS"
+        }
+      ]
+    },
+    "studentAssessment": {
+      "bytes": 5690310,
+      "sha256": "fd5320786328d05af841ee7dd4b5871b9dada3b9fe9d6a3642b2f42635510a6e",
+      "rows": 173912,
+      "columns": 5,
+      "candidate_key": [
+        "id_assessment",
+        "id_student"
+      ],
+      "key_missing_or_invalid_rows": 0,
+      "key_duplicate_excess": 0,
+      "exact_duplicate_excess": 0,
+      "column_profile": {
+        "id_assessment": {
+          "type": "BIGINT",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "id_student": {
+          "type": "BIGINT",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "date_submitted": {
+          "type": "BIGINT",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {},
+          "min": "-11",
+          "max": "608"
+        },
+        "is_banked": {
+          "type": "BIGINT",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {},
+          "min": "0",
+          "max": "1"
+        },
+        "score": {
+          "type": "BIGINT",
+          "nulls": 173,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {
+            "review": 173
+          },
+          "min": "0",
+          "max": "100"
+        }
+      },
+      "checks": [
+        {
+          "rule": "id_assessment.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "id_assessment.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "id_student.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "id_student.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "date_submitted.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "date_submitted.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "is_banked.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "is_banked.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "score.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "score.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "score.missing_to_review",
+          "rows": 173,
+          "status": "REVIEW"
+        },
+        {
+          "rule": "candidate_key_missing_or_invalid",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "candidate_key_duplicate_excess",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "exact_duplicate_excess",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "banked_flag_domain",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "score_range",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "negative_submission_banked",
+          "rows": 1909,
+          "status": "INFO"
+        },
+        {
+          "rule": "negative_submission_not_banked",
+          "rows": 148,
+          "status": "REVIEW"
+        }
+      ]
+    },
+    "studentInfo": {
+      "bytes": 3461652,
+      "sha256": "7e6f3e474a5eee00639d2a414a6c7e928745823c2d2c2563ca1780145f99b0d6",
+      "rows": 32593,
+      "columns": 12,
+      "candidate_key": [
+        "code_module",
+        "code_presentation",
+        "id_student"
+      ],
+      "key_missing_or_invalid_rows": 0,
+      "key_duplicate_excess": 0,
+      "exact_duplicate_excess": 0,
+      "column_profile": {
+        "code_module": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "code_presentation": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "id_student": {
+          "type": "BIGINT",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "gender": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "region": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "highest_education": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "imd_band": {
+          "type": "VARCHAR",
+          "nulls": 1111,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {
+            "review": 1111
+          }
+        },
+        "age_band": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "num_of_prev_attempts": {
+          "type": "BIGINT",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {},
+          "min": "0",
+          "max": "6"
+        },
+        "studied_credits": {
+          "type": "BIGINT",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {},
+          "min": "30",
+          "max": "655"
+        },
+        "disability": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "final_result": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        }
+      },
+      "checks": [
+        {
+          "rule": "code_module.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_module.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_presentation.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_presentation.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "id_student.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "id_student.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "gender.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "gender.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "region.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "region.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "highest_education.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "highest_education.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "imd_band.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "imd_band.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "imd_band.missing_to_review",
+          "rows": 1111,
+          "status": "REVIEW"
+        },
+        {
+          "rule": "age_band.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "age_band.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "num_of_prev_attempts.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "num_of_prev_attempts.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "studied_credits.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "studied_credits.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "disability.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "disability.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "final_result.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "final_result.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "candidate_key_missing_or_invalid",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "candidate_key_duplicate_excess",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "exact_duplicate_excess",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "negative_previous_attempts",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "negative_credits",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "final_result_domain",
+          "rows": 0,
+          "status": "PASS"
+        }
+      ]
+    },
+    "studentRegistration": {
+      "bytes": 1109984,
+      "sha256": "0d32676285372aaf2e7a80304e5b274b4fba24313e2ca4c04317225e1ec90170",
+      "rows": 32593,
+      "columns": 5,
+      "candidate_key": [
+        "code_module",
+        "code_presentation",
+        "id_student"
+      ],
+      "key_missing_or_invalid_rows": 0,
+      "key_duplicate_excess": 0,
+      "exact_duplicate_excess": 0,
+      "column_profile": {
+        "code_module": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "code_presentation": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "id_student": {
+          "type": "BIGINT",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "date_registration": {
+          "type": "BIGINT",
+          "nulls": 45,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {
+            "unexpected": 45
+          },
+          "min": "-322",
+          "max": "167"
+        },
+        "date_unregistration": {
+          "type": "BIGINT",
+          "nulls": 22521,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {
+            "expected": 22428,
+            "review": 93
+          },
+          "min": "-365",
+          "max": "444"
+        }
+      },
+      "checks": [
+        {
+          "rule": "code_module.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_module.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_presentation.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_presentation.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "id_student.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "id_student.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "date_registration.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "date_registration.unexpected_missing",
+          "rows": 45,
+          "status": "FAIL"
+        },
+        {
+          "rule": "date_unregistration.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "date_unregistration.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "date_unregistration.missing_to_review",
+          "rows": 93,
+          "status": "REVIEW"
+        },
+        {
+          "rule": "candidate_key_missing_or_invalid",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "candidate_key_duplicate_excess",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "exact_duplicate_excess",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "unregistration_before_registration",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "registration_before_start",
+          "rows": 32312,
+          "status": "INFO"
+        }
+      ]
+    },
+    "studentVle": {
+      "bytes": 453836331,
+      "sha256": "52668253d876c5becbcb72185977152700cecab2942aca807fecc3dd54b937f0",
+      "rows": 10655280,
+      "columns": 6,
+      "candidate_key": [
+        "code_module",
+        "code_presentation",
+        "id_student",
+        "id_site",
+        "date"
+      ],
+      "key_missing_or_invalid_rows": 0,
+      "key_duplicate_excess": 2195960,
+      "exact_duplicate_excess": 787170,
+      "column_profile": {
+        "code_module": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "code_presentation": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "id_student": {
+          "type": "BIGINT",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "id_site": {
+          "type": "BIGINT",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "date": {
+          "type": "BIGINT",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {},
+          "min": "-25",
+          "max": "269"
+        },
+        "sum_click": {
+          "type": "BIGINT",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {},
+          "min": "1",
+          "max": "6977"
+        }
+      },
+      "checks": [
+        {
+          "rule": "code_module.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_module.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_presentation.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_presentation.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "id_student.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "id_student.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "id_site.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "id_site.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "date.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "date.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "sum_click.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "sum_click.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "candidate_key_missing_or_invalid",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "candidate_key_duplicate_excess",
+          "rows": 2195960,
+          "status": "FAIL"
+        },
+        {
+          "rule": "exact_duplicate_excess",
+          "rows": 787170,
+          "status": "FAIL"
+        },
+        {
+          "rule": "nonpositive_click",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "activity_before_start",
+          "rows": 688988,
+          "status": "INFO"
+        },
+        {
+          "rule": "click_counts_disagree_within_key",
+          "rows": 1179074,
+          "status": "REVIEW"
+        }
+      ]
+    },
+    "vle": {
+      "bytes": 260126,
+      "sha256": "d1b28303dea802ad87b4484e1196e878e06824850b9a4fe8aa34693439fe87e9",
+      "rows": 6364,
+      "columns": 6,
+      "candidate_key": [
+        "code_module",
+        "code_presentation",
+        "id_site"
+      ],
+      "key_missing_or_invalid_rows": 0,
+      "key_duplicate_excess": 0,
+      "exact_duplicate_excess": 0,
+      "column_profile": {
+        "id_site": {
+          "type": "BIGINT",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "code_module": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "code_presentation": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "activity_type": {
+          "type": "VARCHAR",
+          "nulls": 0,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {}
+        },
+        "week_from": {
+          "type": "BIGINT",
+          "nulls": 5243,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {
+            "expected": 5243,
+            "review": 0
+          },
+          "min": "0",
+          "max": "29"
+        },
+        "week_to": {
+          "type": "BIGINT",
+          "nulls": 5243,
+          "invalid_type_or_blank": 0,
+          "missing_classification": {
+            "expected": 5243,
+            "review": 0
+          },
+          "min": "0",
+          "max": "29"
+        }
+      },
+      "checks": [
+        {
+          "rule": "id_site.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "id_site.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_module.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_module.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_presentation.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "code_presentation.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "activity_type.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "activity_type.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "week_from.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "week_from.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "week_to.type_or_blank",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "week_to.unexpected_missing",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "candidate_key_missing_or_invalid",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "candidate_key_duplicate_excess",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "exact_duplicate_excess",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "incomplete_planned_weeks",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "planned_weeks_reversed",
+          "rows": 0,
+          "status": "PASS"
+        },
+        {
+          "rule": "negative_planned_week",
+          "rows": 0,
+          "status": "PASS"
+        }
+      ]
+    }
+  },
+  "relationships": [
+    {
+      "status": "PASS",
+      "child": "assessments",
+      "parent": "courses",
+      "key": [
+        "code_module",
+        "code_presentation"
+      ],
+      "uncheckable_key_rows": 0,
+      "orphan_rows": 0
+    },
+    {
+      "status": "PASS",
+      "child": "studentInfo",
+      "parent": "courses",
+      "key": [
+        "code_module",
+        "code_presentation"
+      ],
+      "uncheckable_key_rows": 0,
+      "orphan_rows": 0
+    },
+    {
+      "status": "PASS",
+      "child": "studentRegistration",
+      "parent": "courses",
+      "key": [
+        "code_module",
+        "code_presentation"
+      ],
+      "uncheckable_key_rows": 0,
+      "orphan_rows": 0
+    },
+    {
+      "status": "PASS",
+      "child": "studentVle",
+      "parent": "courses",
+      "key": [
+        "code_module",
+        "code_presentation"
+      ],
+      "uncheckable_key_rows": 0,
+      "orphan_rows": 0
+    },
+    {
+      "status": "PASS",
+      "child": "vle",
+      "parent": "courses",
+      "key": [
+        "code_module",
+        "code_presentation"
+      ],
+      "uncheckable_key_rows": 0,
+      "orphan_rows": 0
+    },
+    {
+      "status": "PASS",
+      "child": "studentRegistration",
+      "parent": "studentInfo",
+      "key": [
+        "code_module",
+        "code_presentation",
+        "id_student"
+      ],
+      "uncheckable_key_rows": 0,
+      "orphan_rows": 0
+    },
+    {
+      "status": "PASS",
+      "child": "studentInfo",
+      "parent": "studentRegistration",
+      "key": [
+        "code_module",
+        "code_presentation",
+        "id_student"
+      ],
+      "uncheckable_key_rows": 0,
+      "orphan_rows": 0
+    },
+    {
+      "status": "PASS",
+      "child": "studentVle",
+      "parent": "studentInfo",
+      "key": [
+        "code_module",
+        "code_presentation",
+        "id_student"
+      ],
+      "uncheckable_key_rows": 0,
+      "orphan_rows": 0
+    },
+    {
+      "status": "PASS",
+      "child": "studentVle",
+      "parent": "studentRegistration",
+      "key": [
+        "code_module",
+        "code_presentation",
+        "id_student"
+      ],
+      "uncheckable_key_rows": 0,
+      "orphan_rows": 0
+    },
+    {
+      "status": "PASS",
+      "child": "studentVle",
+      "parent": "vle",
+      "key": [
+        "code_module",
+        "code_presentation",
+        "id_site"
+      ],
+      "uncheckable_key_rows": 0,
+      "orphan_rows": 0
+    },
+    {
+      "status": "PASS",
+      "child": "studentAssessment",
+      "parent": "assessments",
+      "key": [
+        "id_assessment"
+      ],
+      "uncheckable_key_rows": 0,
+      "orphan_rows": 0
+    },
+    {
+      "status": "PASS",
+      "child": "studentAssessment",
+      "parent": "studentInfo",
+      "key": [
+        "code_module",
+        "code_presentation",
+        "id_student"
+      ],
+      "via": "assessments.id_assessment",
+      "uncheckable_key_rows": 0,
+      "orphan_rows": 0
+    }
+  ],
+  "cross_table_checks": [
+    {
+      "rule": "assessments.date_after_course_length",
+      "rows": 0,
+      "status": "PASS"
+    },
+    {
+      "rule": "studentVle.date_after_course_length",
+      "rows": 0,
+      "status": "PASS"
+    },
+    {
+      "rule": "studentRegistration.date_registration_after_course_length",
+      "rows": 0,
+      "status": "PASS"
+    },
+    {
+      "rule": "studentRegistration.date_unregistration_after_course_length",
+      "rows": 1,
+      "status": "REVIEW"
+    },
+    {
+      "rule": "studentAssessment.submitted_after_course_length",
+      "rows": 85,
+      "status": "REVIEW"
+    },
+    {
+      "rule": "withdrawn_without_unregistration",
+      "rows": 93,
+      "status": "REVIEW"
+    },
+    {
+      "rule": "nonwithdrawn_with_unregistration",
+      "rows": 9,
+      "status": "REVIEW"
+    }
+  ]
+}

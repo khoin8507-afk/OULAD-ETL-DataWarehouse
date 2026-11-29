@@ -48,6 +48,8 @@ Khi triển khai pipeline, dự kiến dùng Python và Prefect để điều ph
 
 ## Lộ trình
 
+Xem [hướng dẫn chạy và đối soát Data Profiling](docs/data_profiling.md) để khảo sát bảy CSV.
+
 1. Khởi tạo môi trường và bộ khung repo.
 2. Khảo sát cả bảy bảng. Ghi nhận số dòng, kiểu dữ liệu, giá trị thiếu, khóa, bản ghi trùng và quan hệ giữa bảng. Ưu tiên `courses`, `studentRegistration`, `studentVle` và `vle` cho thiết kế pipeline.
 3. Xây ETL theo lô, kiểm tra chất lượng và giả danh hóa. Thiết kế kho dạng sao và kiểm thử khả năng chạy lại.
