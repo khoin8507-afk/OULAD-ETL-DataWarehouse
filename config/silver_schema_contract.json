@@ -1,0 +1,1059 @@
+{
+  "contract_version": "oulad-silver-schema-v2",
+  "contract_format": 1,
+  "tables": {
+    "assessments": {
+      "grain": "One assessment in one module presentation",
+      "columns": [
+        {
+          "name": "code_module",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "code_presentation",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "id_assessment",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "assessment_type",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "date",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "weight",
+          "type": "DECIMAL(9,4)",
+          "nullable": false
+        },
+        {
+          "name": "source_row_number",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "source_sha256",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "deadline_unknown",
+          "type": "BOOLEAN",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id_assessment"
+      ],
+      "candidate_keys": [],
+      "business_keys": [],
+      "domains": [
+        {
+          "column": "code_module",
+          "values": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE",
+            "FFF",
+            "GGG"
+          ],
+          "severity": "ERROR"
+        },
+        {
+          "column": "code_presentation",
+          "values": [
+            "2013B",
+            "2013J",
+            "2014B",
+            "2014J"
+          ],
+          "severity": "ERROR"
+        },
+        {
+          "column": "assessment_type",
+          "values": [
+            "TMA",
+            "CMA",
+            "Exam"
+          ],
+          "severity": "ERROR"
+        }
+      ],
+      "checks": [
+        {
+          "id": "weight-range",
+          "invalid_predicate": "s.weight<0 OR s.weight>100",
+          "severity": "ERROR",
+          "joins": ""
+        },
+        {
+          "id": "deadline-flag",
+          "invalid_predicate": "s.deadline_unknown IS DISTINCT FROM (s.date IS NULL)",
+          "severity": "ERROR",
+          "joins": ""
+        },
+        {
+          "id": "missing-nonexam-deadline",
+          "invalid_predicate": "s.date IS NULL AND s.assessment_type<>'Exam'",
+          "severity": "WARNING",
+          "joins": ""
+        }
+      ]
+    },
+    "courses": {
+      "grain": "One module presentation",
+      "columns": [
+        {
+          "name": "code_module",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "code_presentation",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "module_presentation_length",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "source_row_number",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "source_sha256",
+          "type": "VARCHAR",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "code_module",
+        "code_presentation"
+      ],
+      "candidate_keys": [],
+      "business_keys": [],
+      "domains": [
+        {
+          "column": "code_module",
+          "values": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE",
+            "FFF",
+            "GGG"
+          ],
+          "severity": "ERROR"
+        },
+        {
+          "column": "code_presentation",
+          "values": [
+            "2013B",
+            "2013J",
+            "2014B",
+            "2014J"
+          ],
+          "severity": "ERROR"
+        }
+      ],
+      "checks": [
+        {
+          "id": "positive-length",
+          "invalid_predicate": "s.module_presentation_length<=0",
+          "severity": "ERROR",
+          "joins": ""
+        }
+      ]
+    },
+    "studentAssessment": {
+      "grain": "One student assessment result",
+      "columns": [
+        {
+          "name": "id_assessment",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "student_key",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "date_submitted",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "is_banked",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "score",
+          "type": "DECIMAL(5,2)",
+          "nullable": true
+        },
+        {
+          "name": "source_row_number",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "source_sha256",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "submission_before_course",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "submission_after_course",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "score_unknown",
+          "type": "BOOLEAN",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id_assessment",
+        "student_key"
+      ],
+      "candidate_keys": [],
+      "business_keys": [],
+      "domains": [],
+      "checks": [
+        {
+          "id": "score-range",
+          "invalid_predicate": "s.score<0 OR s.score>100",
+          "severity": "ERROR",
+          "joins": ""
+        },
+        {
+          "id": "score-flag",
+          "invalid_predicate": "s.score_unknown IS DISTINCT FROM (s.score IS NULL)",
+          "severity": "ERROR",
+          "joins": ""
+        },
+        {
+          "id": "before-flag",
+          "invalid_predicate": "s.submission_before_course IS DISTINCT FROM (s.date_submitted<0)",
+          "severity": "ERROR",
+          "joins": ""
+        },
+        {
+          "id": "after-flag",
+          "invalid_predicate": "s.submission_after_course IS DISTINCT FROM (s.date_submitted>c.module_presentation_length)",
+          "severity": "ERROR",
+          "joins": "JOIN {assessments} a ON s.id_assessment=a.id_assessment JOIN {courses} c ON a.code_module=c.code_module AND a.code_presentation=c.code_presentation"
+        }
+      ]
+    },
+    "studentInfo": {
+      "grain": "One student enrollment in one module presentation",
+      "columns": [
+        {
+          "name": "code_module",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "code_presentation",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "student_key",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "gender",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "region",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "highest_education",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "imd_band",
+          "type": "VARCHAR",
+          "nullable": true
+        },
+        {
+          "name": "age_band",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "num_of_prev_attempts",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "studied_credits",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "disability",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "final_result",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "source_row_number",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "source_sha256",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "imd_band_normalized",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "code_module",
+        "code_presentation",
+        "student_key"
+      ],
+      "candidate_keys": [],
+      "business_keys": [],
+      "domains": [
+        {
+          "column": "gender",
+          "values": [
+            "F",
+            "M"
+          ],
+          "severity": "WARNING"
+        },
+        {
+          "column": "region",
+          "values": [
+            "East Anglian Region",
+            "East Midlands Region",
+            "Ireland",
+            "London Region",
+            "North Region",
+            "North Western Region",
+            "Scotland",
+            "South East Region",
+            "South Region",
+            "South West Region",
+            "Wales",
+            "West Midlands Region",
+            "Yorkshire Region"
+          ],
+          "severity": "WARNING"
+        },
+        {
+          "column": "highest_education",
+          "values": [
+            "A Level or Equivalent",
+            "HE Qualification",
+            "Lower Than A Level",
+            "No Formal quals",
+            "Post Graduate Qualification"
+          ],
+          "severity": "WARNING"
+        },
+        {
+          "column": "imd_band",
+          "values": [
+            "0-10%",
+            "10-20",
+            "20-30%",
+            "30-40%",
+            "40-50%",
+            "50-60%",
+            "60-70%",
+            "70-80%",
+            "80-90%",
+            "90-100%"
+          ],
+          "severity": "WARNING"
+        },
+        {
+          "column": "age_band",
+          "values": [
+            "0-35",
+            "35-55",
+            "55<="
+          ],
+          "severity": "WARNING"
+        },
+        {
+          "column": "code_module",
+          "values": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE",
+            "FFF",
+            "GGG"
+          ],
+          "severity": "ERROR"
+        },
+        {
+          "column": "code_presentation",
+          "values": [
+            "2013B",
+            "2013J",
+            "2014B",
+            "2014J"
+          ],
+          "severity": "ERROR"
+        },
+        {
+          "column": "final_result",
+          "values": [
+            "Distinction",
+            "Pass",
+            "Fail",
+            "Withdrawn"
+          ],
+          "severity": "ERROR"
+        }
+      ],
+      "checks": [
+        {
+          "id": "nonnegative-attempts-credits",
+          "invalid_predicate": "s.num_of_prev_attempts<0 OR s.studied_credits<0",
+          "severity": "ERROR",
+          "joins": ""
+        },
+        {
+          "id": "approved-imd-normalization",
+          "invalid_predicate": "s.imd_band_normalized IS DISTINCT FROM CASE WHEN s.imd_band='10-20' THEN '10-20%' ELSE s.imd_band END",
+          "severity": "ERROR",
+          "joins": ""
+        }
+      ]
+    },
+    "studentRegistration": {
+      "grain": "One student registration in one module presentation",
+      "columns": [
+        {
+          "name": "code_module",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "code_presentation",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "student_key",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "date_registration",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "date_unregistration",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "source_row_number",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "source_sha256",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "registration_date_unknown",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "registration_window_reversed",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "registration_before_course",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "unregistration_after_course",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "outcome_registration_inconsistent",
+          "type": "BOOLEAN",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "code_module",
+        "code_presentation",
+        "student_key"
+      ],
+      "candidate_keys": [],
+      "business_keys": [],
+      "domains": [
+        {
+          "column": "code_module",
+          "values": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE",
+            "FFF",
+            "GGG"
+          ],
+          "severity": "ERROR"
+        },
+        {
+          "column": "code_presentation",
+          "values": [
+            "2013B",
+            "2013J",
+            "2014B",
+            "2014J"
+          ],
+          "severity": "ERROR"
+        }
+      ],
+      "checks": [
+        {
+          "id": "registration-null-flag",
+          "invalid_predicate": "s.registration_date_unknown IS DISTINCT FROM (s.date_registration IS NULL)",
+          "severity": "ERROR",
+          "joins": ""
+        },
+        {
+          "id": "window-flag",
+          "invalid_predicate": "s.registration_window_reversed IS DISTINCT FROM coalesce(s.date_unregistration<s.date_registration,false)",
+          "severity": "ERROR",
+          "joins": ""
+        },
+        {
+          "id": "before-flag",
+          "invalid_predicate": "s.registration_before_course IS DISTINCT FROM coalesce(s.date_registration<0,false)",
+          "severity": "ERROR",
+          "joins": ""
+        },
+        {
+          "id": "reversed-window",
+          "invalid_predicate": "s.date_unregistration<s.date_registration",
+          "severity": "WARNING",
+          "joins": ""
+        },
+        {
+          "id": "after-flag",
+          "invalid_predicate": "s.unregistration_after_course IS DISTINCT FROM coalesce(s.date_unregistration>c.module_presentation_length,false)",
+          "severity": "ERROR",
+          "joins": "JOIN {courses} c ON s.code_module=c.code_module AND s.code_presentation=c.code_presentation"
+        },
+        {
+          "id": "outcome-flag",
+          "invalid_predicate": "s.outcome_registration_inconsistent IS DISTINCT FROM ((i.final_result='Withdrawn' AND s.date_unregistration IS NULL) OR (i.final_result<>'Withdrawn' AND s.date_unregistration IS NOT NULL))",
+          "severity": "ERROR",
+          "joins": "JOIN {studentInfo} i ON s.code_module=i.code_module AND s.code_presentation=i.code_presentation AND s.student_key=i.student_key"
+        }
+      ]
+    },
+    "studentVle": {
+      "grain": "One physical source interaction row; business multiplicity MUST be preserved",
+      "columns": [
+        {
+          "name": "code_module",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "code_presentation",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "student_key",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "id_site",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "date",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "sum_click",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "source_row_number",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "source_sha256",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "week_index",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "pre_course_activity",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "post_course_activity",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "registration_date_unknown",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "activity_scope",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "eligible_day",
+          "type": "BOOLEAN",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "source_sha256",
+        "source_row_number"
+      ],
+      "candidate_keys": [],
+      "business_keys": [
+        {
+          "columns": [
+            "code_module",
+            "code_presentation",
+            "student_key",
+            "id_site",
+            "date"
+          ],
+          "unique": false,
+          "reason": "Gold SUM only; do not deduplicate Silver"
+        }
+      ],
+      "domains": [
+        {
+          "column": "code_module",
+          "values": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE",
+            "FFF",
+            "GGG"
+          ],
+          "severity": "ERROR"
+        },
+        {
+          "column": "code_presentation",
+          "values": [
+            "2013B",
+            "2013J",
+            "2014B",
+            "2014J"
+          ],
+          "severity": "ERROR"
+        },
+        {
+          "column": "activity_scope",
+          "values": [
+            "pre_course",
+            "post_course",
+            "registration_unknown",
+            "before_registration",
+            "from_unregistration",
+            "invalid_click",
+            "eligible"
+          ],
+          "severity": "ERROR"
+        }
+      ],
+      "checks": [
+        {
+          "id": "positive-click",
+          "invalid_predicate": "s.sum_click<=0",
+          "severity": "ERROR",
+          "joins": ""
+        },
+        {
+          "id": "week-index",
+          "invalid_predicate": "s.week_index IS DISTINCT FROM CAST(floor(s.date/7.0) AS INTEGER)",
+          "severity": "ERROR",
+          "joins": ""
+        },
+        {
+          "id": "before-flag",
+          "invalid_predicate": "s.pre_course_activity IS DISTINCT FROM (s.date<0)",
+          "severity": "ERROR",
+          "joins": ""
+        },
+        {
+          "id": "after-flag",
+          "invalid_predicate": "s.post_course_activity IS DISTINCT FROM (s.date>c.module_presentation_length)",
+          "severity": "ERROR",
+          "joins": "JOIN {courses} c ON s.code_module=c.code_module AND s.code_presentation=c.code_presentation"
+        },
+        {
+          "id": "unknown-registration-flag",
+          "invalid_predicate": "s.registration_date_unknown IS DISTINCT FROM (r.date_registration IS NULL)",
+          "severity": "ERROR",
+          "joins": "JOIN {studentRegistration} r ON s.code_module=r.code_module AND s.code_presentation=r.code_presentation AND s.student_key=r.student_key"
+        },
+        {
+          "id": "approved-activity-scope",
+          "invalid_predicate": "s.activity_scope IS DISTINCT FROM (CASE WHEN s.date<0 THEN 'pre_course' WHEN s.date>c.module_presentation_length THEN 'post_course' WHEN r.date_registration IS NULL THEN 'registration_unknown' WHEN s.date<r.date_registration THEN 'before_registration' WHEN r.date_unregistration IS NOT NULL AND s.date>=r.date_unregistration THEN 'from_unregistration' WHEN s.sum_click<=0 THEN 'invalid_click' ELSE 'eligible' END)",
+          "severity": "ERROR",
+          "joins": "JOIN {courses} c ON s.code_module=c.code_module AND s.code_presentation=c.code_presentation JOIN {studentRegistration} r ON s.code_module=r.code_module AND s.code_presentation=r.code_presentation AND s.student_key=r.student_key"
+        },
+        {
+          "id": "eligible-flag",
+          "invalid_predicate": "s.eligible_day IS DISTINCT FROM (s.activity_scope='eligible')",
+          "severity": "ERROR",
+          "joins": ""
+        }
+      ]
+    },
+    "vle": {
+      "grain": "One learning resource in one module presentation",
+      "columns": [
+        {
+          "name": "id_site",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "code_module",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "code_presentation",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "activity_type",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "week_from",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "week_to",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "source_row_number",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "source_sha256",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "planned_window_unknown",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "planned_window_incomplete",
+          "type": "BOOLEAN",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "code_module",
+        "code_presentation",
+        "id_site"
+      ],
+      "candidate_keys": [
+        {
+          "columns": [
+            "id_site"
+          ],
+          "enforced": false,
+          "reason": "Observed unique in current source; approved identity remains module/presentation/site"
+        }
+      ],
+      "business_keys": [],
+      "domains": [
+        {
+          "column": "activity_type",
+          "values": [
+            "dataplus",
+            "dualpane",
+            "externalquiz",
+            "folder",
+            "forumng",
+            "glossary",
+            "homepage",
+            "htmlactivity",
+            "oucollaborate",
+            "oucontent",
+            "ouelluminate",
+            "ouwiki",
+            "page",
+            "questionnaire",
+            "quiz",
+            "repeatactivity",
+            "resource",
+            "sharedsubpage",
+            "subpage",
+            "url"
+          ],
+          "severity": "WARNING"
+        },
+        {
+          "column": "code_module",
+          "values": [
+            "AAA",
+            "BBB",
+            "CCC",
+            "DDD",
+            "EEE",
+            "FFF",
+            "GGG"
+          ],
+          "severity": "ERROR"
+        },
+        {
+          "column": "code_presentation",
+          "values": [
+            "2013B",
+            "2013J",
+            "2014B",
+            "2014J"
+          ],
+          "severity": "ERROR"
+        }
+      ],
+      "checks": [
+        {
+          "id": "planned-order",
+          "invalid_predicate": "s.week_from>s.week_to",
+          "severity": "ERROR",
+          "joins": ""
+        },
+        {
+          "id": "partial-window",
+          "invalid_predicate": "(s.week_from IS NULL)<>(s.week_to IS NULL)",
+          "severity": "WARNING",
+          "joins": ""
+        },
+        {
+          "id": "negative-planned-week",
+          "invalid_predicate": "s.week_from<0 OR s.week_to<0",
+          "severity": "WARNING",
+          "joins": ""
+        },
+        {
+          "id": "unknown-window-flag",
+          "invalid_predicate": "s.planned_window_unknown IS DISTINCT FROM (s.week_from IS NULL AND s.week_to IS NULL)",
+          "severity": "ERROR",
+          "joins": ""
+        },
+        {
+          "id": "partial-window-flag",
+          "invalid_predicate": "s.planned_window_incomplete IS DISTINCT FROM ((s.week_from IS NULL)<>(s.week_to IS NULL))",
+          "severity": "ERROR",
+          "joins": ""
+        }
+      ]
+    }
+  },
+  "foreign_keys": [
+    {
+      "child": "assessments",
+      "parent": "courses",
+      "columns": [
+        "code_module",
+        "code_presentation"
+      ]
+    },
+    {
+      "child": "studentInfo",
+      "parent": "courses",
+      "columns": [
+        "code_module",
+        "code_presentation"
+      ]
+    },
+    {
+      "child": "studentRegistration",
+      "parent": "courses",
+      "columns": [
+        "code_module",
+        "code_presentation"
+      ]
+    },
+    {
+      "child": "studentVle",
+      "parent": "courses",
+      "columns": [
+        "code_module",
+        "code_presentation"
+      ]
+    },
+    {
+      "child": "vle",
+      "parent": "courses",
+      "columns": [
+        "code_module",
+        "code_presentation"
+      ]
+    },
+    {
+      "child": "studentRegistration",
+      "parent": "studentInfo",
+      "columns": [
+        "code_module",
+        "code_presentation",
+        "student_key"
+      ]
+    },
+    {
+      "child": "studentInfo",
+      "parent": "studentRegistration",
+      "columns": [
+        "code_module",
+        "code_presentation",
+        "student_key"
+      ]
+    },
+    {
+      "child": "studentVle",
+      "parent": "studentInfo",
+      "columns": [
+        "code_module",
+        "code_presentation",
+        "student_key"
+      ]
+    },
+    {
+      "child": "studentVle",
+      "parent": "studentRegistration",
+      "columns": [
+        "code_module",
+        "code_presentation",
+        "student_key"
+      ]
+    },
+    {
+      "child": "studentVle",
+      "parent": "vle",
+      "columns": [
+        "code_module",
+        "code_presentation",
+        "id_site"
+      ]
+    },
+    {
+      "child": "studentAssessment",
+      "parent": "assessments",
+      "columns": [
+        "id_assessment"
+      ]
+    }
+  ],
+  "derived_foreign_key": {
+    "child": "studentAssessment",
+    "via": "assessments",
+    "parent": "studentInfo"
+  },
+  "metadata": {
+    "source_row_number": "Positive unique contiguous physical CSV record ordinal per table",
+    "source_sha256": "Single non-NULL lower-case SHA-256 of the source CSV; equals Bronze manifest when available"
+  },
+  "hmac": {
+    "algorithm": "HMAC-SHA-256",
+    "domain": "oulad:student:",
+    "encoding": "UTF-8",
+    "canonical_identifier": "ASCII integer 0..9223372036854775807; remove +/leading zero; -0 becomes 0",
+    "pattern": "[0-9a-f]{64}",
+    "student_tables": [
+      "studentAssessment",
+      "studentInfo",
+      "studentRegistration",
+      "studentVle"
+    ],
+    "raw_id_forbidden": "id_student"
+  },
+  "exceptions": [
+    "Keep 45 NULL registration dates without inference",
+    "Keep all negative days and after-course dates; classify instead of deleting",
+    "Allow both resource planned weeks NULL; one NULL warns",
+    "Keep studentVle business multiplicity; no unique business-key assertion",
+    "Physical Parquet/DuckDB nullable metadata is descriptive; enforce logical nullability by counting data NULLs",
+    "Domains previously WARNING remain WARNING; missing score/IMD and temporal warnings stay in the GX metric contract"
+  ]
+}

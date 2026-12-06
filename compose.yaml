@@ -1,0 +1,48 @@
+name: oulad-etl-datawarehouse
+
+services:
+  minio:
+    image: oulad-etl-minio:release-2025-10-15-9e49d5e
+    build:
+      context: ./docker/minio
+    command: ["server", "/data", "--address", ":9000", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Pass the external administrator env using docker compose --env-file}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Pass the external administrator env using docker compose --env-file}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - storage
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/minio/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    cpus: 2.0
+    mem_limit: 1g
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  minio_data:
+
+networks:
+  storage:
+    driver: bridge

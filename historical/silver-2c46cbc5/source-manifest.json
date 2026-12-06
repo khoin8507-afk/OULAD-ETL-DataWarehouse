@@ -1,0 +1,167 @@
+{
+  "contract": "oulad-historical-source-v1",
+  "code_version": "2c46cbc58e6239ac410ece374ca49a5ca21a435ed352b4ebe25b7310687471fd",
+  "producer_contract": "oulad-silver-v4",
+  "archive_sha256": "1ea0a405b68af97ee765afc5f7fc845f72c5a0fc5e3e01e8c82054b95793acea",
+  "processing_identity_sha256": "851c03469b83eaeb0036c18e2ae12dba4be1ab7e001f1533e69fcd55210cc08c",
+  "assets": [
+    {
+      "path": "config/silver_dependencies.lock",
+      "sha256": "e1b7163508282c42106bbe869189995fb8fd3a3f47190c10ec1b9a4269787f1f",
+      "bytes": 887,
+      "crlf_count": 44,
+      "lf_count": 44
+    },
+    {
+      "path": "config/silver_metric_registry.json",
+      "sha256": "50942cc956d3aab4386aedf56b6e50bda118c5fe6b7df86dd1a3264eaf76bb9a",
+      "bytes": 98094,
+      "crlf_count": 2803,
+      "lf_count": 2803
+    },
+    {
+      "path": "config/silver_schema_contract.json",
+      "sha256": "ed00c7f6e22f6662818d1eceba2837f68776953f191cde0c0c6a1167d8ce5029",
+      "bytes": 28151,
+      "crlf_count": 1059,
+      "lf_count": 1059
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "0616badfd6ec8ace59f3407458c5d1f3319d7e31403dc6e8f3ed3323b3501600",
+      "bytes": 91,
+      "crlf_count": 0,
+      "lf_count": 5
+    },
+    {
+      "path": "scripts/manage_key_registry.py",
+      "sha256": "50e16c9159e2dd445d63ed1147741205a1ec93afca09042fe15a25d711c1d480",
+      "bytes": 3087,
+      "crlf_count": 0,
+      "lf_count": 54
+    },
+    {
+      "path": "scripts/profile_oulad.py",
+      "sha256": "c9587397b67efe1afc14eda4ef88e2f42381d67aa823b289a5da561d467b4cee",
+      "bytes": 21881,
+      "crlf_count": 0,
+      "lf_count": 402
+    },
+    {
+      "path": "scripts/run_silver.py",
+      "sha256": "72f73ebceb6924c26c0cd443f473e64168fa6c0ca1aed2bf64bd4e38ed684ad3",
+      "bytes": 3994,
+      "crlf_count": 72,
+      "lf_count": 72
+    },
+    {
+      "path": "src/extract/bronze.py",
+      "sha256": "348e1e5f34d514e1982a570238843076c61a69846ace047da27859d951943568",
+      "bytes": 10973,
+      "crlf_count": 215,
+      "lf_count": 215
+    },
+    {
+      "path": "src/extract/oulad.py",
+      "sha256": "3d1578e57e3bc0f054b0b736952d64f42ba4e8feaceb2b7faf9ed16570c406d7",
+      "bytes": 4574,
+      "crlf_count": 0,
+      "lf_count": 97
+    },
+    {
+      "path": "src/load/publication.py",
+      "sha256": "c6f77094dc3ce94c5672d75175c6a78bc06978dbf8efe8f39b8418148629f81a",
+      "bytes": 6732,
+      "crlf_count": 0,
+      "lf_count": 133
+    },
+    {
+      "path": "src/load/storage.py",
+      "sha256": "c7058b7e0ea83926ef2e9b0427c0cf6908a30bee85625c2cbcaa3f6fbf265bd8",
+      "bytes": 4549,
+      "crlf_count": 105,
+      "lf_count": 105
+    },
+    {
+      "path": "src/quality/metric_registry.py",
+      "sha256": "4f79ef65615bb70741eac8c56e891ed83bc0dd9660ac4dd867a9300711cd6ca6",
+      "bytes": 4734,
+      "crlf_count": 0,
+      "lf_count": 98
+    },
+    {
+      "path": "src/quality/schema_contract.py",
+      "sha256": "664674feae6f50a47bb3b3c9809155c89163c97b216fac57d7884b3476ba8fdf",
+      "bytes": 12630,
+      "crlf_count": 0,
+      "lf_count": 186
+    },
+    {
+      "path": "src/quality/silver.py",
+      "sha256": "cb3ed60080c7a2fab3eb4936bb2cc406f9f7e5c038f83accb6db544dd409fe63",
+      "bytes": 10522,
+      "crlf_count": 161,
+      "lf_count": 161
+    },
+    {
+      "path": "src/transform/key_registry.py",
+      "sha256": "2ff1a4751e9eaa2a2c191a91315300824831ebdd00725e26100844b991ea4c77",
+      "bytes": 17233,
+      "crlf_count": 0,
+      "lf_count": 254
+    },
+    {
+      "path": "src/transform/normalize.py",
+      "sha256": "e4ed20de72e968a12b1f4731b9c41db0eab2da04952793a969464dc56af24895",
+      "bytes": 5112,
+      "crlf_count": 0,
+      "lf_count": 84
+    },
+    {
+      "path": "src/transform/performance.py",
+      "sha256": "091126160dc54c4fcd2374f6cb26d1fd4e52cef0d58e360f5bfe185fec1594e3",
+      "bytes": 9702,
+      "crlf_count": 175,
+      "lf_count": 175
+    },
+    {
+      "path": "src/transform/pseudonymize.py",
+      "sha256": "102b17cd2a722d1f0a18f81fc488bc0fb8fb3032614536b11a655ab9b2196b5b",
+      "bytes": 2722,
+      "crlf_count": 0,
+      "lf_count": 74
+    },
+    {
+      "path": "src/transform/silver.py",
+      "sha256": "f2a7b2d3110f5e5cf0fd34d500087b543db9de48cd3895467280677d6607f5bd",
+      "bytes": 38229,
+      "crlf_count": 568,
+      "lf_count": 568
+    },
+    {
+      "path": "src/transform/versioning.py",
+      "sha256": "0fd6049e933bddd85cdfafcc86845923d3eb658907b669e0850c77689c9b6666",
+      "bytes": 14571,
+      "crlf_count": 0,
+      "lf_count": 263
+    }
+  ],
+  "provenance": {
+    "kind": "pre-FA-M2 reviewed working copy retained before cutover",
+    "all_asset_checksums_match_frozen_production_processing_inventory": true,
+    "processing_spec_reference": "independently read production manifest SHA-256 25878fa8fab60ec14d81a24d3a2e9f9ac85258c21d319188c3c4f4fba7cf2319"
+  },
+  "excluded_private_fields": [
+    "key_version",
+    "key_binding",
+    "key_registry_reference",
+    "input_manifest_sha256",
+    "input_dataset_version",
+    "silver_prefix"
+  ],
+  "verification_levels": {
+    "processing_fingerprint": "VERIFIED_LOCALLY",
+    "new_dependency_environment": "NOT_REBUILT",
+    "full_snapshot_recreation": "NOT_PERFORMED"
+  }
+}

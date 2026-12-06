@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .env
+# Includes locally generated MinIO credentials.
 .env.*
 !.env.example
 
@@ -25,3 +26,26 @@ logs/
 *.temp
 *.swp
 ~$*
+
+# Private operational registry metadata and backups are outside Git.
+*key-registry*.sqlite3*
+*key-registry*.json*
+trusted-checkpoint-bootstrap*.json
+
+# Regenerable runtime reports and private key/backup artifacts.
+/reports/bronze_extraction/
+/reports/silver_validation/
+/.operations/
+*.key
+*.enc
+
+# FA-M2 private runtime/admin configuration and local bootstrap environments.
+.runtime.env
+.runtime.env.*
+*.private.json
+minio-admin.env
+build.env
+publish.env
+verify.env
+/.admin-venv/
+runtime.env

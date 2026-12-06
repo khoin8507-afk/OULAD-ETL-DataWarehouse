@@ -4,7 +4,7 @@ Tài liệu thiết kế ngày 29/11/2026. Số liệu lấy từ [profiling đ�
 
 ## Quy ước kiểu dữ liệu và mức chi tiết
 
-CSV biểu diễn mọi giá trị bằng văn bản. Bảng dưới ghi kiểu kiểm định hiện tại và kiểu Silver dự kiến; kiểu đích là đề xuất. NULL là ô trống do bộ đọc CSV nhận diện, khác với chuỗi chỉ có khoảng trắng. Cột số phải qua kiểm tra cú pháp trước ép kiểu. Các bảng định danh dùng BIGINT trong vùng xử lý hạn chế truy cập. Từ Silver, mọi id_student đổi thành student_key VARCHAR 64 ký tự hex HMAC và loại cột id_student. Kiểu BOOLEAN chỉ dùng sau khi đã kiểm tra miền 0/1 hoặc Y/N.
+CSV biểu diễn mọi giá trị bằng văn bản. Bảng dưới ghi kiểu kiểm định nguồn và kiểu Silver, đã triển khai theo yêu cầu ngày 02/12/2026. NULL là ô trống do bộ đọc CSV nhận diện, khác với chuỗi chỉ có khoảng trắng. Cột số phải qua kiểm tra cú pháp trước ép kiểu. Các bảng định danh dùng BIGINT trong vùng xử lý hạn chế truy cập. Từ Silver, mọi id_student đổi thành student_key VARCHAR 64 ký tự hex HMAC và loại cột id_student. Kiểu BOOLEAN chỉ dùng sau khi đã kiểm tra miền 0/1 hoặc Y/N. Silver giữ source_row_number/source_sha256 và thêm cờ chất lượng; schema đầy đủ nằm trong manifest của từng bảng, cách chạy và các trường dẫn xuất được mô tả ở README.
 
 Mã module và presentation dùng VARCHAR. Mọi ngày OULAD là số ngày tương đối so với ngày bắt đầu từng đợt mở, được giữ bằng INTEGER có dấu. Không suy ra ngày lịch từ mã presentation. Cột tuần dự kiến của vle có hệ quy chiếu riêng, không dùng để suy diễn ngày tương tác bị thiếu.
 
@@ -89,7 +89,7 @@ Có 32.593 dòng, grain người học–đợt mở. Khóa ba thành phần duy
 | disability | Khai báo khuyết tật Y hoặc N | VARCHAR → BOOLEAN | 0 |
 | final_result | Distinction, Pass, Fail hoặc Withdrawn | VARCHAR → VARCHAR | 0 |
 
-highest_education gồm A Level or Equivalent, HE Qualification, Lower Than A Level, No Formal quals và Post Graduate Qualification. imd_band có nhãn 10-20 thiếu ký tự % so với các nhãn còn lại. Đề xuất lưu nhãn gốc và tạo nhãn chuẩn 10-20% bằng ánh xạ tường minh, có kiểm thử. Không lấy trung bình IMD hoặc tuổi để điền NULL.
+highest_education gồm A Level or Equivalent, HE Qualification, Lower Than A Level, No Formal quals và Post Graduate Qualification. imd_band có nhãn 10-20 thiếu ký tự % so với các nhãn còn lại. Ngày 02/12/2026 người dùng phê duyệt giữ imd_band gốc và thêm imd_band_normalized VARCHAR nullable: chỉ ánh xạ 10-20 thành 10-20%, giữ các nhãn khác và NULL. Phép ánh xạ đã có kiểm thử. Không lấy trung bình IMD hoặc tuổi để điền NULL.
 
 ## assessments — bổ sung
 
@@ -197,3 +197,15 @@ Quan hệ cuối ERD là quan hệ dẫn xuất, phải nối qua assessments. D
 | 12 | studentAssessment → studentInfo qua đợt mở trong assessments và id_student | 0 |
 
 Hai chiều 6–7 và khóa duy nhất chứng minh quan hệ 1–1 trên bộ hiện tại. Quan hệ nhiều phía con không khẳng định mọi cha phải có con. Cardinality tổng thể cần được kiểm tra lại khi đổi bộ nguồn.
+
+## Hợp đồng Silver độc lập — M5
+
+`config/silver_schema_contract.json` là hợp đồng `oulad-silver-schema-v2`: 7 bảng, 75 cột có tên/thứ tự/kiểu và nullable nghiệp vụ được viết tĩnh từ đặc tả đã duyệt. Xem [contract](../config/silver_schema_contract.json). Không tạo kỳ vọng từ SQL `expected_*` hoặc TYPES của normalizer. Validator độc lập ở `src/quality/schema_contract.py`; `output_stats` dùng contract cho schema, vẫn giữ đối soát giá trị nguồn bổ sung.
+
+67 cột bắt buộc không NULL; 8 cột cho phép NULL: assessments.date; studentAssessment.score; studentInfo.imd_band/imd_band_normalized; studentRegistration.date_registration/date_unregistration; vle.week_from/week_to. Metadata nullable của Parquet/DuckDB được ghi nhận riêng, không dùng thay phép đếm NULL thực. Toàn bộ 75 leaf của snapshot hiện hành là OPTIONAL; điều này không bãi bỏ 67 ràng buộc nghiệp vụ. Tài liệu DuckDB cũng phân biệt mô tả bảng với mô tả query: [DESCRIBE](https://duckdb.org/docs/current/guides/meta/describe).
+
+PK Silver thay id_student bằng student_key theo các khóa nguồn đã duyệt. studentVle dùng PK truy vết (source_sha256, source_row_number); khóa nghiệp vụ năm cột KHÔNG unique. Candidacy id_site đơn lẻ của vle chỉ được đo INFO, không áp làm khóa bắt buộc. Kiểm tra 11 FK trực tiếp và FK studentAssessment→studentInfo qua assessments bằng dữ liệu. Ngày âm, ngày sau khóa, 45 đăng ký thiếu ngày, score/IMD thiếu và lịch tài nguyên chưa xác định giữ nguyên. WARNING không đổi thành ERROR.
+
+Contract đặc tả lineage, miền, cờ dẫn xuất, IMD normalized và định dạng HMAC. Full verification khi build còn đối chiếu từng dòng với Bronze bằng HMAC chuẩn trong RAM theo cửa sổ 100.000 dòng; chạy không có secret chỉ kiểm tra format/quan hệ và không đủ điều kiện publication. Không lưu bảng raw-ID/student_key mapping. M5 giữ Metric Registry/GX hiện tại, bổ sung gate độc lập riêng trước upload và công bố.
+
+Producer mới `oulad-silver-v3` ghi schema version, canonical hash, raw-file SHA-256 và kết quả schema validation trong processing/lineage/quality. Producer v1/v2 lịch sử được xác minh bằng contract tương ứng, không bổ sung metadata giả. Chưa triển khai dbt/Gold hoặc M6.

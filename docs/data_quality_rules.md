@@ -110,3 +110,17 @@ Thứ tự phân loại là trước khóa, sau khóa, thiếu ngày đăng ký,
 Chỉ đếm hoạt động khi tổng click trong tập ngày hợp lệ dương. SQL tham chiếu lọc click > 0; dữ liệu không dương phải qua CLK-01 và quality gate. Không suy sinh viên hoạt động từ một dòng click bằng 0.
 
 Kết quả phương án là phép thử độ nhạy có điều kiện. Nó không chứng minh nguồn có hoặc không có lỗi sự kiện, và không chứng minh nguyên nhân nhân quả giữa mức tương tác và kết quả học tập. Người dùng đã duyệt policy SUM, tuần bắt đầu ngày 0, ngày âm, biên hủy loại trừ, NULL ngày đăng ký và cặp tuần kế hoạch NULL. Các adapter và hành động ETL vẫn cần kiểm thử tích hợp ở giai đoạn triển khai.
+
+
+## L1 — Hợp đồng công bố cạnh tranh (2026-12-05)
+
+- Manifest phải complete, đủ bảy bảng verified, đã tồn tại trên S3 và SHA-256 byte readback khớp manifest đã kiểm định. Silver bắt buộc callback kiểm định đầy đủ H2/M3–M6 trước CAS; việc kiểm định dữ liệu/quality/schema vẫn diễn ra trước upload/công bố trong pipeline.
+- Pointer đang tồn tại: dùng nguyên ETag được GET cùng observation làm `If-Match`. Pointer chưa tồn tại: `If-None-Match: *`. Observation và ETag phải đi cùng nhau. Không sử dụng ETag làm checksum Parquet hoặc manifest.
+- `create_client(..., max_attempts=1)` được dùng cho client pipeline công bố; helper từ chối SDK không có conditional parameters hoặc client vẫn bật auto-retry. Không fallback vô điều kiện; first-create và update đều nguyên tử tại S3.
+- Reuse không PUT nhưng phải đọc lại xác nhận observation/ETag chưa đổi. HTTP 409/412: đọc lại, nếu đúng cùng pointer mục tiêu thì xác nhận idempotency; nếu khác thì `PublicationConflict`. Không lấy pointer mới và tự động ghi đè tiếp.
+- Lỗi transport/5xx có thể đã ghi: đọc lại. Đúng pointer mục tiêu → xác nhận; khác observation cũ → conflict; observation cũ còn nguyên → `PublicationRetryable`, không tự retry; không đọc lại được → `PublicationIndeterminate`, dừng và đối soát sau. Pointer hỏng → integrity failure. HTTP 401/403 giữ loại `ClientError` để phân biệt quyền/xác thực. SDK/server từ chối conditional write → `PublicationUnsupported`.
+- Retry là một quyết định mới của người vận hành/caller: GET mới, kiểm định lại input/manifest/quality/lineage/registry, rồi CAS một lần. Một lần rerun đầy đủ có thể công bố snapshot đã commit hợp lệ sau khi người vận hành đã xem xung đột; không tự vòng lặp ghi đè writer thắng.
+- Fake S3 kiểm tra điều kiện và ghi trong cùng lock, dùng ETag theo nội dung thay cho độ dài. ETag là token opaque; cùng nội dung có thể có cùng ETag (giới hạn ABA của content ETag). Không tuyên bố cơ chế này là version counter toàn cục hoặc bảo vệ trước tác nhân có quyền ghi vô điều kiện.
+- Phép thử thật `scripts/check_publication.py` dùng STS namespace riêng, hai subprocess độc lập đọc cùng ETag trước khi đồng thời CAS; không có quyền ghi prefix production. Chỉ xóa tập key UUID do chính phép thử tạo. Snapshot/registry thật chỉ được đọc khi audit; không tạo snapshot thật mới.
+
+Nguồn semantics: [AWS S3 conditional writes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html). Khả năng MinIO/SDK phải được kiểm chứng trên phiên bản đang chạy; không suy từ riêng tài liệu AWS. Lỗi mạng được fault injection quanh MinIO PUT/GET thật, không khẳng định đã mô phỏng mất mạng/mất điện vật lý.

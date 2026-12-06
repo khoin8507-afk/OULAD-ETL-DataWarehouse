@@ -1,5 +1,7 @@
 # Tiến độ kỹ thuật và quyết định thiết kế
 
+Trạng thái mới nhất ngày 02/12/2026: triển khai Silver có kiểu, kiểm định và HMAC; xem biên bản cuối tài liệu. Các mục Giai đoạn 2 và các bước trước giữ nguyên bối cảnh lịch sử.
+
 Cập nhật ngày 29/11/2026, Asia/Bangkok. Giai đoạn 2 hoàn tất phần thiết kế sản phẩm kỹ thuật. Người dùng đã xác nhận chính sách nguồn/KPI; sau kiểm tra ngày length, chốt biên cuối bao gồm. Các phép tích hợp hạ tầng thuộc kiểm chứng triển khai Giai đoạn 3.
 
 ## Phạm vi đã áp dụng
@@ -136,3 +138,142 @@ Sổ đối soát gồm 37.342.849 click KPI + 2.147.947 trước khóa + 112.56
 Không còn vấn đề chặn việc lưu phiên bản thiết kế Giai đoạn 2. Kiểm chứng adapter, Docker Engine, MinIO, HMAC runtime, publish và Superset là điều kiện của triển khai Giai đoạn 3, chưa được thực hiện ở đây.
 
 Kết quả thao tác lưu phiên bản trong phiên Codex: kiểm tra đúng tám tệp, UTF-8, kích thước, mẫu khóa bí mật và Git ignore đều đạt. Remote main khớp commit nền 679e5a0. Tuy nhiên git add bị hệ thống từ chối tạo .git/index.lock dù quyền ghi đã được cấp; staging vẫn rỗng nên chưa tạo commit hoặc push mới. Đây là trở ngại quyền ghi metadata Git, tách biệt với mức sẵn sàng của thiết kế.
+
+## Bước 3.2 — cấu hình Docker Compose và MinIO
+
+Khi bắt đầu bước này, Git đã sạch trên main với commit dd649f3 (docs: specify OULAD ETL architecture and validate source duplicate policies). Đây là trạng thái mới thay cho lần thử lưu phiên bản bị chặn ở trên.
+
+Đã xác minh nguồn chính thức MinIO Community hiện source-only, repository archive. Chọn release RELEASE.2025-10-15T17-29-55Z, commit đầy đủ 9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a, có bản sửa security được nêu trong release. Mã nguồn được build bằng Golang 1.24.8, runtime Alpine 3.22.2, cả hai base image cố định digest từ registry chính thức. Source tarball đã đọc và băm thực tế 24.232.282 byte, SHA-256 45521908307306e925c98d629e1c17d78c8b72b6ee242b1bfb1409f7d8ee5841.
+
+Tệp mới gồm compose.yaml, docker/minio/Dockerfile, scripts/minio_check.py và tests/test_minio_check.py. Đã cập nhật .env.example, .gitignore và README. Credentials được tạo ngẫu nhiên vào .env cục bộ và không in ra log. Build context chỉ gồm docker/minio, không đưa .env hoặc CSV nguồn vào image build.
+
+| Phép kiểm tra | Kết quả thực tế |
+|---|---|
+| Docker CLI và Compose | Client 29.7.2; Compose v5.5.1 |
+| Docker Server từ phiên Codex | Bị permission denied khi truy cập npipe dockerDesktopLinuxEngine; không kết luận server đang tắt |
+| Compose config --quiet | Đạt với .env cục bộ |
+| Cấu trúc Compose | Một service, localhost ports 9000/9001, named volume, network riêng, healthcheck và restart policy đạt kiểm tra cấu hình |
+| Secret/Git ignore | .env bị bỏ qua, .env.example không có mật khẩu |
+| Unit tests | 10/10 đạt; hai bài mới kiểm tra init không ghi đè credentials và cấu trúc request S3 ký có payload hash |
+| Build và Compose up | Ban đầu Codex bị Docker pipe permission denied; ngày 01/12/2026 người dùng build thành công trong 993,8 giây và Compose up healthy |
+| Container, health, S3 thật và restart persistence | Log người dùng xác nhận healthy, S3 authenticated/PUT-GET/restart persistence PASS; Codex kiểm tra S3 có ký và readiness độc lập thành công |
+| Console HTTP/login | HTTP 200 được script người dùng và Codex xác nhận tại 127.0.0.1:9001; chưa kiểm tra đăng nhập UI thủ công |
+
+Không thể cấp quyền named pipe bằng công cụ filesystem hiện tại vì đường dẫn không biểu diễn được trong permission API. Docker CLI đã thử lại và vẫn bị từ chối. Không thay đổi quyền Docker Desktop hay chuyển sang engine/dịch vụ khác. Cấu hình đã sẵn sàng để chạy từ PowerShell người dùng có quyền Docker; lệnh và script kiểm tra có trong README.
+
+Bước 3.2 đã hoàn tất triển khai và kiểm chứng theo kết quả ngày 01/12/2026 dưới đây. Hạ tầng CE archive chỉ giới hạn môi trường phát triển localhost ở bước này. Chưa có thao tác Git staging, commit hoặc push.
+
+### Minh chứng hoàn tất ngày 01/12/2026
+
+- Log PowerShell người dùng cung cấp xác nhận image oulad-etl-minio:release-2025-10-15-9e49d5e đã build; manifest list SHA-256 e326aef16902a197e76378cfec0301c1fdd2b98bbfdf90185bfa4969de5693be. Digest lấy từ log build, chưa truy vấn Docker inspect độc lập từ Codex.
+- Compose đã tạo named volume oulad-etl-datawarehouse_minio_data, network oulad-etl-datawarehouse_storage và container oulad-etl-datawarehouse-minio-1 healthy. Cổng hiển thị chỉ bind 127.0.0.1:9000–9001.
+- Container ID trong kết quả script là f1ff88f9c22a93e45a7d69c5f98eefa10093d47ddaaf599c8566700eaefede00.
+- minio_check.py trả s3_authenticated=PASS, put_get=PASS, restart_persistence=PASS và console_http=PASS. Bucket smoke riêng oulad-smoke-840e6476ec34eda0 đã được script dọn sau kiểm tra.
+- Codex kiểm tra độc lập qua HTTP/S3 tại localhost: readiness 200, Console 200, GET danh sách bucket ký AWS Signature V4 thành công. Không xuất thông tin đăng nhập hoặc nội dung danh sách bucket vào log.
+- Lần build trước thất bại khi ổ C còn 0 byte; log Docker có I/O error và journal abort. Sau khi người dùng giải phóng dung lượng và mở lại Docker Desktop, build và phép thử runtime đã thành công.
+
+Chưa triển khai Extract, Silver, Gold, dbt, Prefect hoặc Superset trong bước này. Các phép thử trên chứng minh S3 và dữ liệu còn qua restart container, chưa phải thử nghiệm khôi phục sau mất điện hoặc hỏng đĩa.
+
+## Bước 3.4 — Bucket và module Object Storage
+
+Hoàn tất ngày 01/12/2026. Thiết kế hiện tại dùng một bucket oulad và các prefix bronze/, silver/, gold/, nên giữ nguyên thiết kế thay cho ba bucket vật lý. Prefix được cấu hình và chưa tạo marker hoặc dữ liệu ETL.
+
+Tệp tạo mới gồm src/load/storage.py, scripts/init_storage.py và tests/test_storage.py. Đã cập nhật requirements.txt, .env.example, .env cục bộ, docs/architecture.md, README.md và tài liệu này. Các thay đổi Compose/MinIO của bước 3.2 còn nguyên trong working tree.
+
+- SDK boto3 1.44.16 và python-dotenv 1.2.4 được cài trong .venv Python 3.14.3. pip check đạt. Các dependency trực tiếp được ghim phiên bản trong requirements.
+- Module đọc endpoint, region, bucket, ba prefix và credentials từ .env/môi trường; môi trường tiến trình có ưu tiên. Access key và secret không xuất qua repr của cấu hình.
+- Tạo mới oulad trả created=true; các lần gọi tiếp theo trả created=false, không ghi marker, không sửa policy hoặc xóa bucket.
+- Bucket không có access policy và ACL không cấp quyền Group. Phép thử anonymous LIST và GET object đều bị HTTP 403 trước và sau restart.
+- Đã ghi object probe ngẫu nhiên, download khớp byte và checksum. Phiên Codex bị Docker pipe permission denied khi restart, nên người dùng thực thi docker compose restart minio và xác nhận “đã restart”.
+- Sau xác nhận, Codex dùng SDK đọc lại nội dung khớp SHA-256, xác minh metadata sở hữu, kiểm tra ẩn danh lần nữa, xóa đúng probe rồi xác nhận HEAD object trả 404.
+- State .cache/storage-probe.json đã được dọn. Kiểm tra cuối bằng SDK trả bucket list gồm oulad và KeyCount=0. Bucket và named volume vẫn được giữ.
+- Unit tests tổng cộng 19/19 đạt. Chín bài mới kiểm tra precedence/credentials, bootstrap lặp lại, race tạo bucket, lỗi 403, policy/ACL cần review và giới hạn cleanup probe.
+
+Các tệp bí mật và cache tiếp tục được Git bỏ qua. Các prefix/lớp dữ liệu chỉ được cấu hình; chưa có Extract hoặc dữ liệu Bronze/Silver/Gold được nạp. Bước 3.4 không có vấn đề chặn còn lại; giới hạn thao tác Docker từ Codex vẫn tồn tại nhưng phép thử persistence đã được hoàn tất với restart do người dùng thực hiện. Chưa staging, commit hoặc push.
+
+## Bước 3.5–3.6 — Extract và Bronze trên dữ liệu thực
+
+Hoàn tất ngày 01/12/2026. Chỉ triển khai Extract/Bronze; không triển khai Silver, Gold, dbt, Prefect hoặc Superset. Không sửa CSV, không loại trùng hoặc giả danh hóa. Bucket riêng tư oulad và các prefix đã thiết kế được giữ nguyên.
+
+Tạo src/extract/oulad.py, src/extract/bronze.py, scripts/run_bronze.py, tests/test_bronze.py và reports/bronze_extraction/*.json. Bổ sung session token ẩn khỏi repr trong src/load/storage.py; cập nhật .env.example, README và biên bản này. Các thay đổi hạ tầng từ bước trước được giữ nguyên, không staging/commit/push.
+
+### Minh chứng nghiệm thu
+
+| Phép kiểm tra | Kết quả thực tế |
+|---|---|
+| Đọc và kiểm tra schema nguồn | Đủ bảy CSV, đúng tên/thứ tự 43 cột nguồn; thêm hai cột lineage mỗi bảng |
+| Chuyển đổi và upload | Bảy Parquet ZSTD, tổng 33.909.135 byte từ 464.367.129 byte CSV |
+| Tổng số dòng | 10.900.970; studentVle 10.655.280 |
+| Tổng sum_click | 39.605.099, không làm mất multiplicity |
+| SHA-256 CSV | Khớp baseline 7/7 trước xử lý và sau đọc lại, trước công bố |
+| Đối soát từ MinIO | Download đủ bảy Parquet, checksum khớp; so từng trường theo ordinal, mismatched_rows=0 cả bảy bảng |
+| NULL | Khớp baseline: assessments.date 11; score 173; imd_band 1.111; registration date 45/unregistration 22.521; mỗi week_from/week_to 5.243 |
+| Công bố | Một manifest complete và published/bronze.json; chỉ ghi sau đối soát toàn bộ |
+| Chạy lại | reused, pointer_updated=false; giữ đúng bảy Parquet/một manifest/một con trỏ, chỉ thêm log lần chạy |
+| Thời gian | Công bố hợp lệ 22,513 giây; chạy lại và đối soát 14,896 giây |
+| Quyền runtime | STS GetObject/PutObject giới hạn namespace Bronze/manifest/quality/pointer; thử ListBuckets và đọc Gold bị HTTP 403 |
+| Unit tests | 25/25 đã chạy đạt, gồm 19 bài kế thừa và sáu bài mới |
+
+Source version `3bfc3679cf12764b2c20131e8b1077a3ed67f749c94e5ca77ee1087ff1be3852`; dataset version `e8912934af6a5b6586d1cce1c0c21763c6a3101dc99866c7c745671a26a0acab`. Run công bố `594cb76621f04446ab42431d18aaa8b2`, run đối chứng `496d84c466ee445cac405bebec846d35`; báo cáo JSON tại reports/bronze_extraction và quality/run_id tương ứng. Manifest hiện tại chứa schema, checksum, bytes, rows, NULL và thời gian từng bảng; hash version không phụ thuộc thời gian/run ID.
+
+Đối soát từng ô cùng ordinal bảo toàn bản ghi trùng, ngày âm và biểu diễn chuỗi. Bronze giữ các cột nguồn VARCHAR nullable; trường trống kể cả có dấu nháy biểu diễn NULL theo baseline. Không suy diễn kiểu nghiệp vụ tại đây. SQL tính tổng click chỉ là phép đo, không cập nhật dữ liệu.
+
+### Lỗi đã phát hiện và khắc phục
+
+Lần thử đầu dùng allow_quoted_nulls=false khiến ô `""` thành chuỗi rỗng, dù số dòng và click vẫn khớp. Đã nhận diện bằng đối soát NULL độc lập với profiling, sửa thành true, thêm guard NULL baseline trước công bố và bài kiểm thử hồi quy. Dataset thử `1ce470ce…` đã được thu hồi đúng chín object do lần thử tạo (bảy Parquet, một manifest, một con trỏ), xác minh namespace/checksum trước thao tác; không xóa bucket, volume hoặc dữ liệu có sẵn. Giữ hai log lịch sử 68051c…/ecb825… để truy vết; các log đó không phải snapshot nghiệm thu. Sau sửa đã chạy lại từ CSV thực và tái kiểm chứng lần chạy lặp.
+
+Giới hạn: single PUT tối đa 5 GiB/object, STS session một giờ chưa tự gia hạn, chưa kiểm thử nhiều máy ghi đồng thời hoặc mất điện. Đổi nội dung Parquet trên cùng source version bị khóa bất biến chặn, cần thiết kế migration trước thay đổi hợp đồng. Các giới hạn này không chặn bộ OULAD hiện tại. Lệnh chạy, cấu trúc object, cơ chế retry/publish và hướng dẫn bảo mật nằm trong README. Không tự chuyển sang bước tiếp theo.
+
+## Silver — triển khai và đối soát ngày 02/12/2026
+
+Phạm vi thực hiện: chỉ Bronze → kiểm định/chuẩn hóa → HMAC → Silver. Không sửa CSV hoặc Bronze, không bỏ dòng, không triển khai Gold/dbt/Prefect/Superset, không commit hoặc push. Quyết định IMD đã được hỏi riêng và người dùng phê duyệt: giữ nhãn gốc, thêm imd_band_normalized với mapping 10-20 → 10-20%, giữ NULL.
+
+Tạo src/transform/pseudonymize.py, src/transform/normalize.py, src/transform/silver.py, src/quality/silver.py, scripts/run_silver.py, tests/test_silver.py và reports/silver_validation/*.json. Cập nhật requirements.txt (GX 1.25.0, pandas 3.1.2), .env.example, README, Data Dictionary và tiến độ. .env cục bộ chỉ bổ sung HMAC_KEY_FILE/HMAC_KEY_VERSION, không chứa khóa HMAC. Không sửa các module Bronze/Object Storage; các thay đổi từ bước trước được giữ nguyên trong working tree.
+
+| Bảng | Dòng Bronze | Dòng Silver | Parquet Silver (byte) |
+|---|---:|---:|---:|
+| assessments | 206 | 206 | 3.296 |
+| courses | 22 | 22 | 1.452 |
+| studentAssessment | 173.912 | 173.912 | 1.689.929 |
+| studentInfo | 32.593 | 32.593 | 1.219.510 |
+| studentRegistration | 32.593 | 32.593 | 1.182.980 |
+| studentVle | 10.655.280 | 10.655.280 | 36.913.705 |
+| vle | 6.364 | 6.364 | 31.207 |
+| Tổng | 10.900.970 | 10.900.970 | 41.042.079 |
+
+### Minh chứng của hợp đồng cuối cùng
+
+- Dataset version: 7a64b7faedecae8e433ff635dc7ed58aca43cdfe3322cccdfe0c4aadfe87a758. Source version kế thừa Bronze: 3bfc3679cf12764b2c20131e8b1077a3ed67f749c94e5ca77ee1087ff1be3852.
+- Run công bố 81571790c6644dcab40d8434a6374df3: published, 69,510 giây. Run đối chứng 8f12d17a65134540bc69eafffc4e3fa7: reused, 39,813 giây, pointer_updated=false. Báo cáo có bản cục bộ trong reports/silver_validation và bản MinIO quality/run_id tương ứng.
+- Manifest complete tại manifests/dataset_version=<version>/silver.json; con trỏ published/silver.json có checksum manifest. Bảy object silver/dataset_version=<version>/table=<table>/part-00000.parquet đã upload/download kiểm tra SHA-256, schema, số dòng và giá trị từng ô so với phép biến đổi đã kiểm định. Mọi bảng mismatched_rows=0; ordinal một–một với đầu vào.
+- 12 quan hệ FK trước HMAC và 12 quan hệ sau HMAC đều không có dòng mồ côi; PK các bảng cha không NULL/trùng. Không áp đặt uniqueness khóa nghiệp vụ studentVle. Exact excess 787.170 và business-key excess 2.195.960 vẫn giữ nguyên.
+- 28.785 ID sinh viên distinct → 28.785 student_key distinct, cùng HMAC domain/key_version v1 trên cả bốn bảng liên quan; không va chạm canonical hoặc HMAC, khóa hex 64 ký tự; không có cột id_student trong Silver. Loader chặn khóa trong repository, khóa ngắn và đổi khóa mà giữ key_version hiện hành.
+- 232 metric quy tắc; GX aggregate gate đạt, error_count=0. Không quarantine hoặc loại dòng; mỗi bảng input=output. NULL giữ nguyên: assessments.date 11; score 173; imd_band/imd_band_normalized mỗi trường 1.111; date_registration 45; date_unregistration 22.521; week_from/week_to mỗi trường 5.243.
+- Warning giữ và có cờ/thống kê: 45 ngày đăng ký chưa biết; 173 score, 1.111 IMD thiếu; 93 Withdrawn thiếu ngày hủy/chín trường hợp ngược lại; một ngày hủy sau length; 1.909 ngày nộp âm banked, 148 âm không banked, 85 sau length; hai metric trùng studentVle. Không cộng các metric cảnh báo để suy số bản ghi lỗi vì có thể chồng lấp.
+- Giữ 688.988 dòng tương tác trước khóa. Ledger click: pre_course 2.147.947, registration_unknown trong khóa 1.738, from_unregistration 112.565, eligible 37.342.849; tổng 39.605.099. Chênh lệch đủ điều kiện là phân loại phạm vi, không mất click do chuẩn hóa. Tuần âm dùng floor; tuần đầu ngày 0–6, length bao gồm, ngày hủy loại trừ.
+- 33/33 unit tests đã thực thi đạt, gồm tám bài Silver. Fixture dùng dữ liệu tổng hợp được ghi rõ; số liệu bảng trên lấy từ chạy thật. Phép thử upload 503 trong fake S3 xác nhận không công bố thiếu, ghi log lỗi có stage và retry hoàn tất; không gây lỗi lên MinIO thật.
+- Chín object Bronze/manifest/con trỏ có ETag/dung lượng không đổi; checksum CSV 7/7 khớp trạng thái đầu nhiệm vụ. Quyền STS Silver không có DELETE/ghi Bronze/Gold; ListBuckets và đọc Gold bị 403. pip check đạt.
+
+Lần triển khai đầu có version 553c72fb… (run 3e69fa… và cf2f62…); sau rà soát đã bổ sung mức cảnh báo tường minh cho các cờ ngày/kết quả và so sánh quality khi rerun. Đây là thay đổi hợp đồng mã, tạo version cuối mới; snapshot đầu và log đều được giữ, không xóa hoặc ghi đè. Mỗi version có bảy bảng; rerun cùng version không tạo thêm Parquet hoặc snapshot công bố.
+
+### Giới hạn và vận hành khóa
+
+Khóa ngẫu nhiên 32 byte nằm ngoài repo tại C:/Users/PC/Documents/Codex/secrets/oulad-hmac-v1.key. Nội dung không xuất vào log, cấu hình mẫu hoặc manifest. Không tạo lại khóa khi chạy lại. Cần sao lưu bí mật an toàn để tái lập. Set-Acl bị từ chối trong phiên Codex nên tệp còn kế thừa ACL thư mục người dùng; cần siết quyền bằng phiên PowerShell có quyền phù hợp trước triển khai ngoài môi trường nghiên cứu. Thư mục đích đề xuất ban đầu C:/NCKH/secrets không tạo được do quyền, đã chuyển sang vị trí ngoài repo có quyền ghi; không thay đổi thuật toán hay domain HMAC.
+
+Cài GX vào .venv gặp lỗi thư mục TEMP do ACL Python 3.14 trong sandbox; đã cài thành công với thư mục tạm kế thừa ACL. GX dùng context in-memory không Data Docs và tắt analytics, chỉ nhận metric tổng hợp từ DuckDB. Không sửa Python hoặc package hệ thống. Các giới hạn một PUT 5 GiB, session STS một giờ, mất điện và nhiều writer còn như README; chưa có bài thử gián đoạn MinIO thật. Đã dừng tại Silver.
+
+
+## L1 — Stale ETag & Concurrent Publication (2026-12-05)
+
+Triển khai helper CAS dùng chung Bronze/Silver, Fake S3 nguyên tử và client công bố single-attempt. Bổ sung kiểm thử stale ETag, first-create/update race, retry có observation mới, lỗi transport trước/sau ghi, server/SDK không hỗ trợ, integrity và GX chặn công bố. Không thay đổi metric/schema/ngưỡng nghiệp vụ hoặc key version.
+
+Kiểm chứng MinIO thật trong namespace L1 bằng STS hạn chế quyền: stale If-Match và If-None-Match trên key đã tồn tại trả HTTP 412; cả hai phép đua hai subprocess chỉ một winner. Upload/GET/dọn đúng object thử; inventory trở lại baseline. Fault injection mạng kiểm tra readback, không phải ngắt mạng vật lý. Báo cáo chạy và checksum/ACL/preservation lưu ngoài repository trong outputs/l1_publication của phiên Codex.
+
+Mã được kiểm thử ở payload tách biệt trước khi cài do H1 ACL; chỉ công nhận repository đã cập nhật sau khi installer Administrator kiểm tra checksum file, giữ ACL PC-only, chạy lại hồi quy và xác minh read-only. Không commit/push, không thực hiện L2/Gold và không tạo snapshot Silver thật.
+
+
+## L2 — Performance benchmark & resource monitoring (2026-12-05)
+
+Bổ sung đo phase thực tế bằng monotonic clock và tài nguyên Windows process tree; giữ SQL, nghiệp vụ và mặc định DuckDB 1 thread. Đo các lần GX thực thi thật, Schema Contract, I/O Parquet, readback và publication/reuse; ghi rõ các bước normalize/HMAC join bị thực thi lồng trong DuckDB.
+
+Kế hoạch thực nghiệm: đủ 7 bảng/10.900.970 dòng, 39.605.099 click; ba cặp full/rerun 1-thread, một cặp 2-thread, ba verify production chỉ đọc. Full build chạy trong UUID MinIO L2, STS không cho ghi production. Cache phải ở workspace PC-only ngoài repo; chưa được phép coi fixture tests là số liệu benchmark OULAD. Do phiên Codex bị giới hạn quyền Windows và thư mục outputs có ACL rộng, benchmark dữ liệu thật phải do bộ cài Administrator chạy trong workspace riêng tư. Kết quả nghiệm thu và số đo lưu outputs/l2_performance sau khi thực thi; chỉ công nhận hoàn tất khi installed verification và preservation đều PASS. Không commit/push, không triển khai Gold.

@@ -1,6 +1,6 @@
 # Kiến trúc pipeline và thiết kế sản phẩm
 
-Thiết kế kỹ thuật ngày 29/11/2026, phục vụ lập trình ở Giai đoạn 3. Các sơ đồ, module, cấu hình và cơ chế triển khai trong tài liệu này là dự kiến. Hiện sản phẩm đã chạy gồm profiling và phân tích độ nhạy dữ liệu trùng. Mô hình dữ liệu nguồn và chính sách xử lý chi tiết ở [Data Dictionary](data_dictionary.md) và [quy tắc chất lượng](data_quality_rules.md).
+Cập nhật kỹ thuật 05/12/2026: Extract/Bronze và Silver đã triển khai, hardening và công bố; 7 bảng, 10.900.970 dòng, 39.605.099 click nguồn. Phần dbt/Gold/Prefect/Superset và Star Schema dưới đây là thiết kế, chưa triển khai. Bộ 200 regression hardening và bốn auditor tests đã đạt ở Final Deep Audit; thay đổi FA-M1/FA-L1 được nghiệm thu theo log mới, không suy từ mốc lịch sử. Mô hình dữ liệu nguồn và chính sách xử lý chi tiết ở [Data Dictionary](data_dictionary.md) và [quy tắc chất lượng](data_quality_rules.md).
 
 ## Luồng logic
 
@@ -68,7 +68,7 @@ DuckDB có mô hình truy cập một writer process hoặc nhiều reader proce
 
 ## Hợp đồng lưu trữ và công bố
 
-Dự kiến dùng bucket nội bộ oulad với các prefix bên dưới. Đây là thiết kế path, chưa tạo bucket.
+Thiết kế thống nhất một bucket nội bộ oulad với các prefix bên dưới. Bước 3.4 đã tạo bucket riêng tư oulad và kiểm chứng qua S3. Các prefix bronze, silver, gold là không gian khóa logic, chưa chứa dữ liệu ETL; không tạo object đánh dấu thư mục chỉ để khởi tạo. S3_BUCKET và S3_*_PREFIX trong môi trường điều khiển tên thực tế.
 
 ```text
 bronze/source_version=<source_hash>/table=<table>/part-00000.parquet
@@ -82,7 +82,7 @@ quarantine/run_id=<run_id>/table=<table>/part-00000.parquet
 published/current.json
 ```
 
-source_hash là SHA-256 của manifest chuẩn gồm tên và checksum bảy tệp theo thứ tự cố định. dataset_version phụ thuộc source_hash, phiên bản schema, mapping, policy trùng, KPI, key_version và code commit. run_id xác định một lần thực thi và không tham gia khóa nghiệp vụ. Các part có số thứ tự theo batch, tránh nhiều partition rất nhỏ theo từng sinh viên. Chỉ thêm partition đợt mở ở bảng lớn khi thực nghiệm chứng minh có lợi.
+source_hash là SHA-256 của manifest chuẩn gồm tên và checksum bảy tệp theo thứ tự cố định. dataset_version phụ thuộc source_hash, phiên bản schema, mapping, policy trùng, KPI, key_version và fingerprint mã/dependency xử lý. Git commit/working-tree state được ghi riêng trong lineage theo M4, không tham gia dataset identity. run_id xác định một lần thực thi và không tham gia khóa nghiệp vụ. Các part có số thứ tự theo batch, tránh nhiều partition rất nhỏ theo từng sinh viên. Chỉ thêm partition đợt mở ở bảng lớn khi thực nghiệm chứng minh có lợi.
 
 Bronze giữ các cột gốc dạng VARCHAR nullable và metadata nguồn. Silver giữ schema có kiểu, student_key, lineage và quality flags. Gold chứa bảng chiều, sự kiện và mart theo schema đã định. Không ghi định danh thô vào object key hoặc tên tệp. Parquet Bronze vẫn chứa mã nguồn nên được phân quyền chặt như quarantine.
 
@@ -304,9 +304,9 @@ src/extract/oulad.py           CSV strict, batch, source manifest, Bronze writer
 src/transform/normalize.py     typed schema, mappings, time flags
 src/transform/pseudonymize.py  HMAC canonicalization và key_version
 src/quality/validate.py        SQL metrics, GX suites, quarantine counts
-src/load/storage.py            S3/Parquet, manifest, versioned object writes
+src/load/storage.py            S3 SDK và private bucket bootstrap đã triển khai; Parquet/manifest writers triển khai sau
 src/load/publish.py            quality gate và serving manifest
-config/schema.json            schema_version và type/null contracts
+config/silver_schema_contract.json  hợp đồng Silver độc lập, schema_version/type/null/key/FK
 config/quality_rules.json     rule IDs, severity, thresholds
 config/pipeline.json           paths, batch size, policies, KPI version
 scripts/run_pipeline.py        local entry point
@@ -317,7 +317,7 @@ compose.yaml                  MinIO, worker/runtime, serving ở mốc phù hợ
 tests/                        unit, fixture, integration và recovery tests
 ```
 
-Cấu hình không bí mật khai báo theo version. Runtime environment dự kiến dùng OULAD_RAW_DIR, S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY, S3_SECRET_KEY, HMAC_KEY_FILE, HMAC_KEY_VERSION, PREFECT_API_URL và PREFECT_API_KEY. .env.example chỉ ghi giá trị mẫu. Không mặc định cho phép script profiling hiện tại tự đọc .env; nó đang dùng CLI --raw.
+Cấu hình S3 runtime dùng endpoint/bucket/prefix không bí mật cùng credential-file/binding theo build/publish/verify. Runtime tuyệt đối không fallback MINIO_ROOT_* hoặc AWS default provider. Admin bootstrap dùng env ngoài repo, quyền Administrators/SYSTEM, không được nhập vào runtime loader. Chi tiết policy/cutover/rollback và phạm vi thực nghiệm ở minio_iam.md.
 
 ## Thứ tự triển khai và điều kiện kiểm chứng
 
@@ -362,3 +362,43 @@ Các tính năng này chưa có integration test. Tài liệu GX và dbt chỉ l
 | Vận hành | MinIO restart, task timeout, worker mất mạng, lỗi publish và serving reader đang mở | Recovery time, trạng thái, số lần công bố sai | 0 publish bản lỗi, bản trước vẫn đọc được, retry giữ idempotency |
 
 Tách cache nóng/lạnh, ghi rõ cách kiểm soát cache khả thi trên máy. Tránh gọi lần query đầu tiên là cold-cache nếu chưa kiểm soát OS cache. Kết quả sẽ lưu reports/experiments theo run_id, nguồn checksum và code commit; không tạo kết quả giả cho thử nghiệm chưa chạy.
+# Trạng thái và vận hành Silver sau Final Audit (05/12/2026)
+
+Bronze/Silver production đã được kiểm toán độc lập: 7 bảng/10.900.970 dòng, 39.605.099 click, 10.894.378 dòng HMAC không sai khác và 28.785 sinh viên. Silver giữ NULL/ngày âm/multiplicity; không công bố Gold. Phần Star Schema và bảy KPI dưới đây tiếp tục là thiết kế, không phải hệ thống đã triển khai.
+
+`scripts/operate_silver.py` và `src/load/silver_operations.py` tái sử dụng pipeline/gates hiện có. Preflight xác minh Bronze lineage, key registry và dependency/fingerprint; candidate build dùng namespace riêng cho toàn bộ output; verify tải lại dữ liệu và kiểm schema/HMAC; proposal chỉ ghi hồ sơ chưa được phép công bố. Publication đòi phê duyệt và SHA-256 rõ ràng, promote immutable bytes, read-back rồi CAS ETag. Rollback dùng receipt và approval khác, CAS về snapshot cũ, không tự động chạy hoặc xóa dữ liệu. Lệnh và quy trình đầy đủ nằm trong mục vận hành của README.
+
+```mermaid
+flowchart LR
+    PF[Preflight] --> BC[Build/reuse candidate namespace]
+    BC --> VC[Read-back + gates + acceptance]
+    VC --> PA[Publication proposal: chưa được duyệt]
+    PA --> A[Phê duyệt rõ ràng + SHA-256]
+    A --> P[Promote immutable bytes + CAS production pointer]
+    P --> PV[Post-check + publication receipt]
+    PV --> RP[Rollback proposal và phê duyệt riêng]
+    RP --> R[CAS về snapshot cũ; không xóa]
+```
+
+Metric Registry độc lập quản lý 244 metric; Schema Contract độc lập quản lý 7 bảng/75 cột; Key Version Registry bền vững ngoài Git giữ binding/lịch sử và checkpoint. Fail-closed áp dụng cả contract, dữ liệu, key version, processing/operation fingerprint và ETag. HMAC secret, registry/private backup, cache và runtime artifacts không thuộc tập release.
+
+Processing fingerprint M4 không đổi vì 20 asset biến đổi không đổi; lớp operations có fingerprint riêng trong acceptance/proposal/receipt. Snapshot hiện tại/lịch sử không bị sửa, không rebuild để ép khớp. Legacy verification chỉ chứng minh phạm vi checksum/lineage/key binding đã ghi, không chứng nhận lại toàn bộ metric hiện hành hoặc row HMAC lịch sử.
+
+H1 ACL PC-only đã được nghiệm thu; 16.971 baseline entry và registry/backup ACL được kiểm lại trước/sau cài mã. Công cụ không hạ quyền hoặc tự Set-Acl workspace. Backup HMAC/registry ngoài máy đã kiểm chứng hash và restore cùng account/machine; chưa chứng minh trên máy khác. FA-M2 root credentials giữ nguyên và cần quyết định riêng.
+
+Baseline tests là 200 regression cộng bốn auditor tests trước đây độc lập; FA-M1 bổ sung 26 operations tests, dự kiến tổng 230 trong repository. Chỉ xác nhận đạt khi có log thực thi trên working copy và mã đã cài. Working copy có nguồn/dependency xác định khác với clone từ Git release commit chính thức chưa tồn tại. Dữ liệu benchmark cũ vẫn giữ giới hạn Docker/WSL2/cache/n=1 nêu trong README; không chạy benchmark/full build production mới trong remediation.
+
+## FA-M2 — IAM tách khỏi runtime
+
+Thiết kế chuyển root broker sang ba MinIO identity không admin, parent policy versioned và STS scope theo action. Build chỉ ghi candidate; publication có parent cap Silver, được STS thu hẹp về approved version/pointer; verifier không PUT/DELETE. Bronze/Silver hiện tại không đổi bytes/pointer; SQL, HMAC v1, registry, 244 metric và schema 75 cột không đổi.
+
+Source credential loader và các CLI thay đổi làm processing fingerprint mới khác lịch sử; hồ sơ phê duyệt vận hành cũng có hash mới. Xác minh snapshot lịch sử dùng recorded lineage/checksum/binding, không giả làm snapshot của mã mới. Policy IAM giới hạn tài nguyên, còn ETag/CAS và approval được thực thi bởi application; không tuyên bố IAM bắt buộc If-Match. Xem [ma trận quyền, ACL, plan và rollback](minio_iam.md).
+
+Live acceptance phải gồm positive/negative trên MinIO thật, STS expiry của non-root verifier, không rò secret, installed regression và baseline ACL/data preservation trước/sau. Trước phê duyệt Administrator/cutover, chỉ có code/policy/fixture evidence; chưa hoàn tất FA-M2 và chưa GO Git Release. Không thay đổi Docker service hoặc root values tự động.
+
+
+## GR1 — checkout và setup tái lập (06/12/2026)
+
+Hướng dẫn vận hành hiện hành nằm tại README; mọi module chạy từ root checkout bằng venv được chỉ định, không cần PYTHONPATH. Runtime dùng file ngoài repo hoặc `.runtime.env`; admin/bootstrap dùng `--admin-env` riêng. Không dùng các lệnh `.env` cũ như hướng dẫn sau FA-M2. Mốc unit test trước GR1 là 287; chỉ công nhận kết quả mới theo log chạy thật.
+
+`.gitattributes` bảo toàn bytes hiện có, không chuẩn hóa CRLF/LF hoặc đổi fingerprint. Kiểm chứng Git add/commit/clone chỉ chạy trong repository thử nghiệm. Nguồn production cũ được đóng băng thành code-only archive tại `historical/silver-2c46cbc5/`; processing identity loại trừ key binding, registry reference và trường dataset riêng tư. Verifier archive đối chiếu inventory/bytes và fingerprint; không rebuild production, không tự restore secret hoặc registry. Phân biệt fingerprint tái lập, môi trường dependency mới và snapshot tái tạo đầy đủ.
