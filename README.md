@@ -2,9 +2,9 @@
 
 Đề tài NCKH: **Xây dựng pipeline ETL và kho dữ liệu phân tích hoạt động học tập từ bộ dữ liệu OULAD**.
 
-Bronze và Silver đã triển khai trên MinIO: 7 bảng, 10.900.970 dòng, 39.605.099 click nguồn. Silver giữ NULL, ngày âm và multiplicity, giả danh hóa sinh viên bằng HMAC-SHA-256. Gold/dbt/Prefect/Superset và Star Schema vẫn là thiết kế; chưa triển khai.
+Bronze/Silver và Gold đã triển khai, kiểm định và công bố trên MinIO riêng tư. Gold có 14 dbt models: 4 staging, 4 dimension, 2 fact, 2 mart và 2 KPI views phục vụ 7 KPI tuần. Prefect và Superset chưa triển khai.
 
-Baseline đã nghiệm thu trước khắc phục GR1 là 287/287 kiểm thử. Các kiểm thử mới và kiểm chứng checkout được nghiệm thu theo log thực thi; không coi tài liệu là bằng chứng PASS. Chưa commit/push release.
+G4.7 đã có bằng chứng 237 kiểm thử riêng biệt (127 fixture Gold + 110 dbt; gồm 234 đã chạy trước sửa read-back và 27 targeted có 24 bài chạy lại). Bản release bổ sung 3 kiểm thử archive; clone/venv mới phải chạy đủ 130 fixture. Không cộng các lượt trùng thành số bài độc lập. Git release chỉ được xác nhận khi commit, clone và remote verification thực thi thành công.
 
 ## Môi trường và nguyên tắc cấu hình
 
@@ -81,7 +81,7 @@ Bronze giữ giá trị lexical, NULL theo contract profiling, multiplicity và 
 
 ## Silver và công bố có kiểm soát
 
-Pipeline: Bronze → normalize/validation → HMAC → Parquet Silver → upload/read-back → manifest → **candidate acceptance**. Build không công bố production. Giữ 45 ngày đăng ký NULL, ngày âm, ngày hủy loại trừ, tuần đầu 0–6, ngày cuối khóa theo contract đã duyệt. Giữ multiplicity studentVle; Gold tương lai SUM theo grain nghiệp vụ.
+Pipeline: Bronze → normalize/validation → HMAC → Parquet Silver → upload/read-back → manifest → **candidate acceptance**. Build không công bố production. Giữ 45 ngày đăng ký NULL, ngày âm, ngày hủy loại trừ, tuần đầu 0–6, ngày cuối khóa theo contract đã duyệt. Giữ multiplicity studentVle; Gold SUM theo grain student–course–resource–day, giữ COUNT(*) source_row_count.
 
 Metric Registry `oulad-quality-v2-m2`: 244 metric. Schema Contract `oulad-silver-schema-v2`: 7 bảng/75 cột. GX chạy expectation ERROR tổng hợp sau registry validation; không gọi đó là 244 native GX expectations. ERROR chặn publication; WARNING/INFO giữ chính sách đã duyệt. HMAC cùng namespace trên bốn bảng, không xuất id_student hoặc mapping thô.
 
@@ -122,10 +122,44 @@ Verifier mặc định không extract/execute archive. Kiểm thử riêng giả
 
 ## Tài liệu và phạm vi
 
-- [Architecture](docs/architecture.md): pipeline hiện tại, thiết kế Star Schema/KPI tương lai.
+- [Architecture](docs/architecture.md): pipeline hiện tại, Star Schema/KPI đã triển khai, kế hoạch Prefect/Superset.
 - [Versioning](docs/silver_versioning.md): processing identity, lineage, historical compatibility, benchmark scope.
 - [Key registry](docs/key_registry.md): quản lý version, backup/restore/rotation có kiểm soát; không tự rotation.
 - [MinIO IAM](docs/minio_iam.md): policy, bootstrap, role credentials và giới hạn.
 - [Tiến độ](docs/research_progress.md): các mốc triển khai lịch sử.
 
-Các báo cáo profiling và phân tích trùng được lưu ở reports/ dưới dạng aggregate. Raw/Parquet, .env, .runtime.env, venv, cache, private registry, trust file và backup thật không thuộc Git release. Kiểm thử dùng synthetic fixtures. Restore DR đã thử cùng Windows machine/account; cross-machine chưa được kiểm chứng. Không chứng nhận release clone chính thức cho đến khi được commit riêng và kiểm chứng sau đó.
+Các báo cáo profiling và phân tích trùng được lưu ở reports/ dưới dạng aggregate. Raw/Parquet, .env, .runtime.env, venv, cache, private registry, trust file và backup thật không thuộc Git release. Kiểm thử dùng synthetic fixtures. Restore DR đã thử cùng Windows machine/account; cross-machine chưa được kiểm chứng. Mỗi release cần bằng chứng commit/clone/venv mới và remote riêng; tài liệu không thay thế log thực thi.
+
+## Gold Warehouse và vận hành
+
+Gold dùng venv riêng, Python 3.14.3 / dbt-core 1.12.8 / dbt-duckdb 1.11.1 / DuckDB 1.5.4; khóa 65 package trong `dbt/requirements.lock`. Không cài dbt vào venv Silver. Tạo venv ngoài repo trong vùng ACL chỉ tài khoản pipeline, cài bằng `python -m pip install -r dbt/requirements.lock`, chạy `pip check`, rồi `python -B -m unittest discover -s tests/gold -v`.
+
+| Quan hệ | Số dòng |
+|---|---:|
+| dim_student / dim_course | 28.785 / 22 |
+| dim_resource / dim_relative_day | 6.364 / 569 |
+| fact_enrollment / fact_activity_daily | 32.593 / 8.459.320 |
+| mart_weekly_engagement / mart_weekly_resource | 817 / 8.613 |
+| kpi_weekly_engagement / kpi_weekly_resource | 817 / 8.613 |
+
+Fact bảo toàn 10.655.280 source rows và 39.605.099 click; KPI nhận 37.342.849 click hợp lệ. Giữ 45 NULL đăng ký ở Fact, loại khỏi tử/mẫu KPI. Tuần đầu 0–6; ngày cuối khóa bao gồm, ngày hủy loại trừ; hoạt động cần tổng click dương. C/A/D/E giữ nguyên, tỷ lệ dùng NULLIF; không SUM distinct count hoặc AVG tỷ lệ qua grain. Công thức và aggregation contract xem [dbt](dbt/README.md).
+
+Consumer đọc `published/gold.json`, kiểm SHA manifest rồi từng object; không chọn snapshot bằng listing. Prefix bất biến `gold/dataset_version=<v>/`, manifest `manifests/gold/dataset_version=<v>/gold.json`, 14 Parquet ZSTD và artifact `serving/dimensions.duckdb` (giữ tên file). Đọc file riêng bằng `read_parquet(..., hive_partitioning=false)` vì `table=...` là cấu trúc lưu trữ, không phải cột nghiệp vụ.
+
+Gold có ba identity mới build/publish/verify, tách khỏi Bronze/Silver; file credentials/config sinh ngoài repo, ACL chỉ tài khoản pipeline. Bootstrap `python -m scripts.bootstrap_gold_iam --help` chỉ dùng admin venv và admin env ngoài repo, có `--approve`. Nó tạo người dùng mới, không dùng để retry/rotate/reconcile trạng thái dở dang. Không root runtime, không IAM rollback tự động.
+
+`python -m scripts.run_gold_warehouse --help` build local candidate với mọi gate, không PUT hay publish; input Silver pin bằng dataset/manifest SHA. Producer-code phải đúng source snapshot. `python -m scripts.operate_gold {candidate,publish,verify,rollback} --help` dùng Gold runtime config riêng. Cung cấp workspace private sẵn và output mới. `candidate` cần namespace UUID `candidates/gold/<uuid>/`; `publish` cần `--approve` và approval JSON có contract `oulad-gold-publication-v1`, action, desired pointer, previous pointer, expected_etag, acceptance_sha256, operation_version. Các giá trị lấy từ nghiệm thu/observation đã duyệt, không tự thay ETag khi conflict.
+
+Ví dụ chỉ đọc, từ root checkout và Python Gold:
+
+```powershell
+python -B -m scripts.operate_gold verify --runtime-config '<external-gold-runtime.private.json>' --workspace '<existing-private-workspace>' --output '<new-verification.json>'
+```
+
+Publication: immutable upload → checksum/read-back/EXCEPT ALL/strict test registry → CAS If-Match hoặc If-None-Match lần đầu → verify-published. Reuse cùng candidate xác minh lại và không PUT/pointer update. Mất kết nối phải reconcile bằng read-back, không retry mù hoặc unconditional PUT. Rollback cần approval riêng action rollback với desired historical pointer, previous, expected_etag và operation_version; target phải verify trước CAS. Lần công bố đầu không có pointer trước đó; không tự xóa pointer để giả lập rollback. Live CAS rollback đã thử trong namespace cách ly; chưa rollback production Gold.
+
+Gold đã công bố dataset `50a86aaf5504ff2c9ac3693fd9a323dc1a6615ec6aacd2d4e26676019cff25b2`, manifest SHA-256 `1a40bb83ba12b65fce02dea22e0d2cec6c046130cfc5cdba7bf4fb7bf768699a`. Producer fingerprint `671b060fe3eeb10974e110313d94a4fdc9f8971f0ee9899043e539be7f3ca7c2`; operation version riêng `549bd8050809bf7616d8ef5c35c80799429f258da5fc5384f45c159c3df048c4`. Mã hiện hành sau sửa verifier/test có fingerprint khác; không sửa manifest lịch sử để ép khớp.
+
+Nguồn producer Gold cũ được đóng băng tại `historical/gold-671b060f/` (71 asset), không chứa dữ liệu hay secret. `python -m scripts.verify_historical_gold_source --help` xác minh archive, inventory và fingerprint bằng dependency/runtime đúng; chỉ đọc AST/hash, không chạy code archive. Clone mới không tự có credentials, HMAC/registry, dữ liệu hoặc quyền production; khôi phục/thiết lập chúng theo quy trình riêng đã phê duyệt.
+
+Benchmark 3 full build thực: min/median/max 1023,106 / 1112,193 / 1126,518 giây, 1 thread/1GB. Qua nguồn 10.694.259 dòng của 4 bảng, throughput khoảng 9.493–10.453 dòng/s. Peak RSS khoảng 1,36–1,37 GiB; spill sampled peak khoảng 5,60–5,66 GiB. Parquet 142.689.905 byte, DB 460.599.296–462.172.160 byte. Không gọi cache warm run là cold; OS cache không kiểm soát, không đo tổng RAM Docker/WSL2; verify-only reuse khoảng 0,45–0,52 giây không phải full build. HMAC/registry DR chỉ thử trên cùng máy/account, chưa chứng minh cross-machine.

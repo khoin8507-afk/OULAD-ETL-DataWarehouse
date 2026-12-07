@@ -1,0 +1,91 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "name": "mart_weekly_engagement",
+      "columns": [
+        {
+          "name": "course_key",
+          "data_tests": [
+            "not_null",
+            {
+              "relationships": {
+                "arguments": {
+                  "to": "ref('dim_course')",
+                  "field": "course_key"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "week_index",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "eligible_students",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "total_clicks",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "active_students",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "active_student_days",
+          "data_tests": [
+            "not_null"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mart_weekly_resource",
+      "columns": [
+        {
+          "name": "course_key",
+          "data_tests": [
+            "not_null",
+            {
+              "relationships": {
+                "arguments": {
+                  "to": "ref('dim_course')",
+                  "field": "course_key"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "week_index",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "activity_type",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "resource_clicks",
+          "data_tests": [
+            "not_null"
+          ]
+        }
+      ]
+    }
+  ]
+}

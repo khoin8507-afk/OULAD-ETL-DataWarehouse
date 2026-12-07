@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "sources": [
+    {
+      "name": "silver",
+      "config": {
+        "external_location": "{{ env_var('OULAD_GOLD_SILVER_DIR') }}/{name}.parquet"
+      },
+      "tables": [
+        {
+          "name": "courses"
+        },
+        {
+          "name": "studentRegistration"
+        },
+        {
+          "name": "studentVle"
+        },
+        {
+          "name": "vle"
+        }
+      ]
+    }
+  ]
+}

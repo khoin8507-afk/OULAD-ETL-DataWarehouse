@@ -1,6 +1,6 @@
 # Kiến trúc pipeline và thiết kế sản phẩm
 
-Cập nhật kỹ thuật 05/12/2026: Extract/Bronze và Silver đã triển khai, hardening và công bố; 7 bảng, 10.900.970 dòng, 39.605.099 click nguồn. Phần dbt/Gold/Prefect/Superset và Star Schema dưới đây là thiết kế, chưa triển khai. Bộ 200 regression hardening và bốn auditor tests đã đạt ở Final Deep Audit; thay đổi FA-M1/FA-L1 được nghiệm thu theo log mới, không suy từ mốc lịch sử. Mô hình dữ liệu nguồn và chính sách xử lý chi tiết ở [Data Dictionary](data_dictionary.md) và [quy tắc chất lượng](data_quality_rules.md).
+Cập nhật 08/12/2026: Bronze/Silver và Gold đã công bố. Gold hiện thực hóa Star Schema và 7 KPI tuần bằng dbt/DuckDB: 14 models, 14 Parquet và DuckDB portable. Prefect/Superset trong sơ đồ vẫn là kế hoạch, chưa triển khai. Trạng thái vận hành và số liệu nghiệm thu hiện hành ở README; các phần thiết kế bên dưới giữ bối cảnh quyết định ban đầu.
 
 ## Luồng logic
 
@@ -402,3 +402,17 @@ Live acceptance phải gồm positive/negative trên MinIO thật, STS expiry c�
 Hướng dẫn vận hành hiện hành nằm tại README; mọi module chạy từ root checkout bằng venv được chỉ định, không cần PYTHONPATH. Runtime dùng file ngoài repo hoặc `.runtime.env`; admin/bootstrap dùng `--admin-env` riêng. Không dùng các lệnh `.env` cũ như hướng dẫn sau FA-M2. Mốc unit test trước GR1 là 287; chỉ công nhận kết quả mới theo log chạy thật.
 
 `.gitattributes` bảo toàn bytes hiện có, không chuẩn hóa CRLF/LF hoặc đổi fingerprint. Kiểm chứng Git add/commit/clone chỉ chạy trong repository thử nghiệm. Nguồn production cũ được đóng băng thành code-only archive tại `historical/silver-2c46cbc5/`; processing identity loại trừ key binding, registry reference và trường dataset riêng tư. Verifier archive đối chiếu inventory/bytes và fingerprint; không rebuild production, không tự restore secret hoặc registry. Phân biệt fingerprint tái lập, môi trường dependency mới và snapshot tái tạo đầy đủ.
+
+## G4.7 — hợp đồng vận hành Gold đã triển khai
+
+4 Silver inputs → staging → 4 dimensions → 2 facts → 2 marts → 2 KPI views. Enrollment và activity tổng hợp độc lập để tránh fan-out. Fact không deduplicate: 8.459.320 nhóm từ 10.655.280 dòng, SUM click 39.605.099. Mart/KPI có 817 course-week và 8.613 resource-week, click hợp lệ 37.342.849. Ngoài phạm vi: 2.147.947 trước khóa, 112.565 từ ngày hủy, 1.738 chưa biết ngày đăng ký; tổng loại 2.262.250, không mất dữ liệu Fact. 45 enrollment NULL giữ nguyên, không điền ngày. Chi tiết grain/khóa/SQL và C/A/D/E trong dbt models và dbt/README.
+
+Acceptance v4 ràng buộc 110 test ID/definition theo stage, registry độc lập, source Silver/manifest, artifact DB đóng/checkpoint, dependency lock, code fingerprint và parent. V1–V3 chỉ xác minh theo đúng source/contract lịch sử, không hồi tố bằng chứng registry. Artifact DB serving gồm 12 tables và 2 KPI views nội bộ, không phụ thuộc cache bên ngoài.
+
+Gold IAM có identity riêng build/publish/verify. Build đọc đúng 4 bảng Silver đã phê duyệt và ghi candidate; publisher ghi Gold immutable/manifest/pointer; verifier chỉ đọc. Không đổi quyền Bronze/Silver, không root runtime. IAM cap không tự buộc CAS: application gate, approval và bảo vệ role credentials vẫn bắt buộc. Cùng account đọc được cả role files; không coi đó là cô lập nhiều người dùng.
+
+Publication manifest gắn original warehouse acceptance, frozen producer ZIP, 14 schema/row/checksum, DuckDB artifact và operation fingerprint. Upload If-None-Match + read-back trước pointer CAS, không overwrite lịch sử; conflict dừng. Metadata đường dẫn table=... không tạo cột nghiệp vụ: mọi physical-file verifier đọc hive_partitioning=false, vẫn kiểm schema và EXCEPT ALL. Failure retained; chỉ cache/namespace thử do chính run tạo mới được phép dọn khi có phạm vi rõ.
+
+Snapshot Gold đang công bố giữ producer 671b060f…; source mới có thêm verifier/test nên fingerprint khác. Archive 71 asset trong historical/gold-671b060f cho phép clone kiểm chứng producer cũ với lock/runtime đúng; archive Silver 20 asset giữ nguyên. Không gọi xác minh fingerprint là tái tạo toàn bộ dữ liệu hoặc DR khác máy. Operation source cũng được lưu Git; manifest lịch sử không bị sửa.
+
+Rollback là CAS được duyệt riêng về một target đã verify. Không tự rollback; first publication chưa có target trước đó và không hỗ trợ xóa pointer tự động. Negative IAM, stale ETag, concurrent create/update và rollback CAS đã thử trên namespace cách ly. Trạng thái Git release phải đối chiếu commit/clone/remote evidence, không suy từ tài liệu.

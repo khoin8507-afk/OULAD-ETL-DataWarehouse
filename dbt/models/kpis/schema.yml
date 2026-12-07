@@ -1,0 +1,114 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "name": "kpi_weekly_engagement",
+      "description": "One row per course_key/week_index",
+      "meta": {
+        "grain": [
+          "course_key",
+          "week_index"
+        ],
+        "aggregation_policy": "Do not SUM distinct counts or AVG ratios across grains; see dbt/README.md"
+      },
+      "columns": [
+        {
+          "name": "course_key",
+          "data_tests": [
+            "not_null",
+            {
+              "relationships": {
+                "arguments": {
+                  "to": "ref('dim_course')",
+                  "field": "course_key"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "week_index",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "eligible_students",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "total_clicks",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "active_students",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "active_student_days",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "inactive_students",
+          "data_tests": [
+            "not_null"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "kpi_weekly_resource",
+      "description": "One row per course_key/week_index/activity_type",
+      "meta": {
+        "grain": [
+          "course_key",
+          "week_index",
+          "activity_type"
+        ],
+        "aggregation_policy": "Do not SUM distinct counts or AVG ratios across grains; see dbt/README.md"
+      },
+      "columns": [
+        {
+          "name": "course_key",
+          "data_tests": [
+            "not_null",
+            {
+              "relationships": {
+                "arguments": {
+                  "to": "ref('dim_course')",
+                  "field": "course_key"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "week_index",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "activity_type",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "resource_clicks",
+          "data_tests": [
+            "not_null"
+          ]
+        }
+      ]
+    }
+  ]
+}

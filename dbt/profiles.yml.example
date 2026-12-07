@@ -1,0 +1,17 @@
+{
+  "oulad_gold": {
+    "target": "local",
+    "outputs": {
+      "local": {
+        "type": "duckdb",
+        "path": "{{ env_var('OULAD_GOLD_DUCKDB_PATH') }}",
+        "schema": "gold_staging",
+        "threads": 1,
+        "settings": {
+          "threads": 1,
+          "memory_limit": "1GB"
+        }
+      }
+    }
+  }
+}

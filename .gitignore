@@ -49,3 +49,20 @@ publish.env
 verify.env
 /.admin-venv/
 runtime.env
+
+# G4.2: private local Gold runtime, cached Silver and dbt artifacts.
+/.venv-gold/
+/.gold.env
+/dbt/.env
+/dbt/profiles.yml
+/dbt/target/
+/dbt/logs/
+/dbt/dbt_packages/
+/dbt/.user.yml
+/reports/gold_staging/
+
+# Gold role files are always external; ignore accidental local copies.
+gold-build.env
+gold-publish.env
+gold-verify.env
+*.parquet

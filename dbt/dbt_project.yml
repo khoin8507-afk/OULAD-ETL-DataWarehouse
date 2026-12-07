@@ -1,0 +1,28 @@
+{
+  "name": "oulad_gold",
+  "version": "0.1.0",
+  "config-version": 2,
+  "profile": "oulad_gold",
+  "model-paths": [
+    "models"
+  ],
+  "test-paths": [
+    "tests"
+  ],
+  "macro-paths": [
+    "macros"
+  ],
+  "models": {
+    "oulad_gold": {
+      "staging": {
+        "+materialized": "view",
+        "+tags": [
+          "gold_staging"
+        ]
+      }
+    }
+  },
+  "flags": {
+    "send_anonymous_usage_stats": false
+  }
+}

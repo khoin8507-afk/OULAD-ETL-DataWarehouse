@@ -1,0 +1,115 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "name": "dim_student",
+      "columns": [
+        {
+          "name": "student_key",
+          "data_tests": [
+            "not_null",
+            "unique"
+          ]
+        },
+        {
+          "name": "key_version",
+          "data_tests": [
+            "not_null"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dim_course",
+      "columns": [
+        {
+          "name": "course_key",
+          "data_tests": [
+            "not_null",
+            "unique"
+          ]
+        },
+        {
+          "name": "code_module",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "code_presentation",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "module_presentation_length",
+          "data_tests": [
+            "not_null"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dim_resource",
+      "columns": [
+        {
+          "name": "resource_key",
+          "data_tests": [
+            "not_null",
+            "unique"
+          ]
+        },
+        {
+          "name": "course_key",
+          "data_tests": [
+            "not_null",
+            {
+              "relationships": {
+                "arguments": {
+                  "to": "ref('dim_course')",
+                  "field": "course_key"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "id_site",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "activity_type",
+          "data_tests": [
+            "not_null"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dim_relative_day",
+      "columns": [
+        {
+          "name": "relative_day",
+          "data_tests": [
+            "not_null",
+            "unique"
+          ]
+        },
+        {
+          "name": "week_index",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "week_number",
+          "data_tests": [
+            "not_null"
+          ]
+        }
+      ]
+    }
+  ]
+}

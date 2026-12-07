@@ -1,3 +1,11 @@
+# Cập nhật hiện hành — G4.7 (08/12/2026)
+
+Gold đã công bố và verify bằng CAS, 14 models/14 Parquet/portable DuckDB; 4 dimensions, 2 facts, 2 marts, 2 KPI views, 7 KPI. Fact bảo toàn 39.605.099 click; Mart/KPI 37.342.849, 817 engagement và 8.613 resource. Snapshot/manifest/fingerprint và benchmark thực nằm trong README; không thay CSV/Bronze/Silver, key v1, registry hoặc credentials cũ.
+
+FG-M1 và 3 full benchmark, IAM riêng và publication/read-back/reuse đã PASS theo log vận hành. 234 tests trước sửa reader, sau đó 27 targeted (3 mới) cho 237 bài riêng biệt. Lỗi readback do Hive inference table=... đã sửa, không đổi dữ liệu. Bổ sung 3 kiểm thử archive Gold; clone release cần chạy 130 fixtures trên venv mới và kiểm cả fingerprint hiện hành/lịch sử trước push/tag. Chưa coi Git release hoàn tất chỉ từ tài liệu này. G5 chưa triển khai, không tự chuyển bước.
+
+Các mục bên dưới là lịch sử tại thời điểm ghi nhận; giới hạn ACL/số tests/version cũ đã được thay thế theo các mốc hardening và release sau đó, không phải trạng thái hiện hành.
+
 # Tiến độ kỹ thuật và quyết định thiết kế
 
 Trạng thái mới nhất ngày 02/12/2026: triển khai Silver có kiểu, kiểm định và HMAC; xem biên bản cuối tài liệu. Các mục Giai đoạn 2 và các bước trước giữ nguyên bối cảnh lịch sử.

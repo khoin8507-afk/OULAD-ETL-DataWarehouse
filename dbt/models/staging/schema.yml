@@ -1,0 +1,251 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "name": "stg_courses",
+      "description": "Typed Silver pass-through; no business transformation.",
+      "columns": [
+        {
+          "name": "code_module",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "code_presentation",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "module_presentation_length",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "source_row_number",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "source_sha256",
+          "data_tests": [
+            "not_null"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stg_student_registration",
+      "description": "Typed Silver pass-through; no business transformation.",
+      "columns": [
+        {
+          "name": "code_module",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "code_presentation",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "student_key",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "source_row_number",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "source_sha256",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "registration_date_unknown",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "registration_window_reversed",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "registration_before_course",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "unregistration_after_course",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "outcome_registration_inconsistent",
+          "data_tests": [
+            "not_null"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stg_student_vle",
+      "description": "Typed Silver pass-through; no business transformation.",
+      "columns": [
+        {
+          "name": "code_module",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "code_presentation",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "student_key",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "id_site",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "date",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "sum_click",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "source_row_number",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "source_sha256",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "week_index",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "pre_course_activity",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "post_course_activity",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "registration_date_unknown",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "activity_scope",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "eligible_day",
+          "data_tests": [
+            "not_null"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stg_vle",
+      "description": "Typed Silver pass-through; no business transformation.",
+      "columns": [
+        {
+          "name": "id_site",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "code_module",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "code_presentation",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "activity_type",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "source_row_number",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "source_sha256",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "planned_window_unknown",
+          "data_tests": [
+            "not_null"
+          ]
+        },
+        {
+          "name": "planned_window_incomplete",
+          "data_tests": [
+            "not_null"
+          ]
+        }
+      ]
+    }
+  ]
+}
