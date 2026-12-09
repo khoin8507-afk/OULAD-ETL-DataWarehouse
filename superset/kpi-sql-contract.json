@@ -1,0 +1,16 @@
+{
+  "sha256": "b2c19173a07cec688ced93e743c520d75774081c0a73cbb6a9d26a3d26f3a69f",
+  "absolute_tolerance": 1e-09,
+  "contract": "G4/G5; exact per offering/week, no distinct-count summation",
+  "sql": {
+    "clicks": "SUM(total_clicks)",
+    "active": "CASE WHEN COUNT(DISTINCT (course_key, week_index)) = 1 THEN MAX(active_students) ELSE NULL END",
+    "rate": "CASE WHEN COUNT(DISTINCT (course_key, week_index)) = 1 THEN 100.0 * MAX(active_students) / NULLIF(MAX(eligible_students), 0) ELSE NULL END",
+    "avg_clicks": "CASE WHEN COUNT(DISTINCT (course_key, week_index)) = 1 THEN 1.0 * MAX(total_clicks) / NULLIF(MAX(active_students), 0) ELSE NULL END",
+    "avg_days": "CASE WHEN COUNT(DISTINCT (course_key, week_index)) = 1 THEN 1.0 * MAX(active_student_days) / NULLIF(MAX(active_students), 0) ELSE NULL END",
+    "inactive": "CASE WHEN COUNT(DISTINCT (course_key, week_index)) = 1 THEN MAX(eligible_students) - MAX(active_students) ELSE NULL END",
+    "resource_clicks": "SUM(resource_clicks)",
+    "resource_share": "CASE WHEN COUNT(DISTINCT (course_key, week_index)) = 1 THEN 100.0 * MAX(resource_clicks) / NULLIF(MAX(total_clicks), 0) ELSE NULL END",
+    "scope": "CASE WHEN COUNT(DISTINCT (course_key, week_index)) = 1 THEN MAX(code_module) || ' / ' || MAX(code_presentation) || ' / Tuần ' || CAST(MAX(week_number) AS VARCHAR) ELSE 'CHỌN 1 HỌC PHẦN · 1 ĐỢT MỞ · 1 TUẦN — KPI không cộng dồn sẽ để trống' END"
+  }
+}

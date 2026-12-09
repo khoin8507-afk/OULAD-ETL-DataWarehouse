@@ -1,0 +1,43 @@
+{
+  "status": "G64_PASS",
+  "g64_pass": true,
+  "g65_execution_authorized": true,
+  "g65_pass": false,
+  "g7_started": false,
+  "g63_checks_reused": 45,
+  "new_operational_checks": 21,
+  "chart_queries_measured": 33,
+  "light_load_requests": 12,
+  "max_concurrency": 2,
+  "ui_pass": true,
+  "isolated_reproduction_pass": true,
+  "superset_restart_persisted": true,
+  "production_local_preserved": true,
+  "pointers_unchanged": true,
+  "snapshot_sha256": "67105ae6c838849937aca466e3208bd8fd57250de702c7a62f125fb16659f591",
+  "native_checkpoint_sha256": "d4030ffeb4b0d58d2739658180018632cf8acba450902b81152126fbf7d5c2c6",
+  "final_export_sha256": "89e44e27160fa394652fb06e36e3dcf0468a642c7f514d399efeab882b07efbd",
+  "snapshots": [
+    {
+      "file": "screenshots\\01-final-overview.jpg",
+      "sha256": "0cfabfb67fb487e72c5095e52f2ad099d6b143c263ea9e499e1b494ba5b5de91"
+    },
+    {
+      "file": "screenshots\\02-final-trend-participation.jpg",
+      "sha256": "3994cacda90d1445d5bf0e9bb3e4c2556aa3c5e40afd8267441385a815b37fcb"
+    },
+    {
+      "file": "screenshots\\03-final-intensity-resources.jpg",
+      "sha256": "623a300703e337516d87663a2c952cebbb26a9ae383c4d314c68cdbfaa19b013"
+    },
+    {
+      "file": "screenshots\\04-final-multi-grain.jpg",
+      "sha256": "2585fd3575248c886b0f9b75484162788a67efdac021390d26b5af9531c7a086"
+    }
+  ],
+  "git_actions": 0,
+  "etl_runs": 0,
+  "iam_changes": 0,
+  "new_azure_resources": 0,
+  "report": "G64_ACCEPTANCE.md"
+}

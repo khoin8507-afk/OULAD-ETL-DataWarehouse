@@ -2,7 +2,7 @@
 
 Đề tài NCKH: **Xây dựng pipeline ETL và kho dữ liệu phân tích hoạt động học tập từ bộ dữ liệu OULAD**.
 
-Bronze/Silver và Gold đã triển khai, kiểm định và công bố trên MinIO riêng tư. Gold có 14 dbt models: 4 staging, 4 dimension, 2 fact, 2 mart và 2 KPI views phục vụ 7 KPI tuần. Prefect Cloud Hobby đã chạy trên Windows/Azure Linux qua `flow.serve()`; G5.5 full CSV và G5.6 verification-only đã PASS. Superset chưa triển khai.
+Bronze/Silver và Gold đã triển khai, kiểm định và công bố trên MinIO riêng tư. Gold có 14 dbt models: 4 staging, 4 dimension, 2 fact, 2 mart và 2 KPI views phục vụ 7 KPI tuần. Prefect Cloud Hobby đã chạy trên Windows/Azure Linux qua `flow.serve()`; G5.5 full CSV và G5.6 verification-only đã PASS. Superset 6.1.0 đã triển khai cách ly trên Azure: Gold DuckDB chỉ đọc, 2 Dataset, 11 Chart, 4 bộ lọc và đủ 7 KPI; G6.1–G6.4 đã PASS. Xem [nghiệm thu G6](docs/g6_acceptance.md) và [truy cập/khôi phục Dashboard](docs/superset_operations.md). Release G6 chỉ được xác nhận sau khi commit, clone và annotated tag được verify trên remote.
 
 G4.7 đã có bằng chứng 237 kiểm thử riêng biệt (127 fixture Gold + 110 dbt; gồm 234 đã chạy trước sửa read-back và 27 targeted có 24 bài chạy lại). Bản release bổ sung 3 kiểm thử archive; clone/venv mới phải chạy đủ 130 fixture. Không cộng các lượt trùng thành số bài độc lập. Git release chỉ được xác nhận khi commit, clone và remote verification thực thi thành công.
 

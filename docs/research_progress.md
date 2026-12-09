@@ -1,4 +1,8 @@
-# Current checkpoint — G5.6 PASS / G5.7 release pending (2026-12-09)
+# Current checkpoint — G6.4 PASS / G6.5 release gated (2026-12-09)
+
+G5_COMPLETE was accepted at commit `001525b53d82c531ceae3a3be08850fad57b1819`, annotated tag `v0.3.0-prefect-orchestration`. G6.1–G6.4 passed: existing Superset/Gold read-only integration, seven KPI Dashboard, bounded operational acceptance, isolated import/bootstrap/export and Superset-only restart persistence. The current release target is `v0.4.0-superset-dashboard`, conditional on executed staging/secret/clone/remote gates. G7 is not started. See [G6 acceptance](g6_acceptance.md). Older checkpoints below are historical, not current authorization or pending work.
+
+# Historical G5 release-preparation checkpoint (superseded)
 
 G5.1–G5.4 dedicated Prefect Hobby/runtime/Linux locks, isolated Azure MinIO, CSV
 checksum and approved HMAC backup recovery passed. G5.5 executed real CSV Bronze,
@@ -310,3 +314,10 @@ Mã được kiểm thử ở payload tách biệt trước khi cài do H1 ACL; 
 Bổ sung đo phase thực tế bằng monotonic clock và tài nguyên Windows process tree; giữ SQL, nghiệp vụ và mặc định DuckDB 1 thread. Đo các lần GX thực thi thật, Schema Contract, I/O Parquet, readback và publication/reuse; ghi rõ các bước normalize/HMAC join bị thực thi lồng trong DuckDB.
 
 Kế hoạch thực nghiệm: đủ 7 bảng/10.900.970 dòng, 39.605.099 click; ba cặp full/rerun 1-thread, một cặp 2-thread, ba verify production chỉ đọc. Full build chạy trong UUID MinIO L2, STS không cho ghi production. Cache phải ở workspace PC-only ngoài repo; chưa được phép coi fixture tests là số liệu benchmark OULAD. Do phiên Codex bị giới hạn quyền Windows và thư mục outputs có ACL rộng, benchmark dữ liệu thật phải do bộ cài Administrator chạy trong workspace riêng tư. Kết quả nghiệm thu và số đo lưu outputs/l2_performance sau khi thực thi; chỉ công nhận hoàn tất khi installed verification và preservation đều PASS. Không commit/push, không triển khai Gold.
+
+
+## G6 — Superset Learning Analytics (09/12/2026)
+
+G6.1–G6.4 PASS: Superset 6.1.0/PostgreSQL 16.16 trên VM Azure hiện có, DuckDB snapshot read-only, 2 Dataset/11 Chart/4 bộ lọc/7 KPI. Tái sử dụng 45 kiểm tra G6.3; G6.4 thêm 21 operational assertions, 33 measured chart queries và tải nhẹ 12 request concurrency ≤2. Import hai lần và bootstrap hai lần trên metadata SQLite cách ly giữ nguyên inventory và ID; restart riêng Superset bảo toàn cấu hình. Local, snapshot, pointer và ETL locks giữ nguyên. Không chạy lại G0–G5.
+
+Median/p95 API 0,283/0,354 giây; tải nhẹ p95 0,416 giây. Đây là wall time qua SSH, không phải cold-cache/render p95/E2E ETL. Release target `v0.4.0-superset-dashboard` chỉ hoàn tất khi exact staging, secret scan, clone và remote verification PASS. Xem [G6 acceptance](g6_acceptance.md), [Superset operations](superset_operations.md) và reports/superset. G7 chưa triển khai.

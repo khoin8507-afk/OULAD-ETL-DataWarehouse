@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "sql": "SELECT SUM(m.total_clicks) AS clicks FROM gold.mart_weekly_engagement m JOIN gold.dim_course c USING(course_key) WHERE c.code_module IN ('AAA','BBB') AND c.code_presentation='2013J' AND m.week_index IN (0,9)",
+  "result": [
+    {
+      "clicks": 151749
+    }
+  ],
+  "scope": "AAA+BBB / 2013J / relative weeks 1+10",
+  "ui_matches": true
+}

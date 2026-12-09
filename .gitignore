@@ -71,3 +71,11 @@ gold-verify.env
 .prefect/
 /.venv-prefect/
 /orchestration/.runtime/
+
+# G6: persistent metadata, serving data and private UI credentials stay outside Git.
+/superset/private/
+/superset/.runtime/
+/superset/metadata/
+/superset/home/
+/superset/warehouse/
+superset-login*.json

@@ -3,7 +3,7 @@
 G5 runs Prefect Cloud Hobby with a local process Runner via `flow.serve()` on Windows
 and the isolated Azure Linux VM. There is no Process Work Pool, Serverless pool or
 automatic schedule. The older work-pool/worker diagrams below describe initial design
-options, not current infrastructure. Superset remains planned and unauthorized here.
+options, not current infrastructure. Superset 6.1.0 is now deployed on the existing Azure VM, with PostgreSQL 16.16 metadata and a verified read-only Gold serving copy. G6.1–G6.4 passed; see [Superset operations](superset_operations.md) and [G6 acceptance](g6_acceptance.md).
 
 Existing CLI adapters execute CSV → Bronze → Silver → Gold sequentially in separate
 locked environments. Candidate lineage is explicit; published verification is GET/HEAD
@@ -22,7 +22,7 @@ private tmpfs and require approved recovery after reboot. See
 
 # Kiến trúc pipeline và thiết kế sản phẩm
 
-Cập nhật 08/12/2026: Bronze/Silver và Gold đã công bố. Gold hiện thực hóa Star Schema và 7 KPI tuần bằng dbt/DuckDB: 14 models, 14 Parquet và DuckDB portable. Prefect/Superset trong sơ đồ vẫn là kế hoạch, chưa triển khai. Trạng thái vận hành và số liệu nghiệm thu hiện hành ở README; các phần thiết kế bên dưới giữ bối cảnh quyết định ban đầu.
+Cập nhật 08/12/2026: Bronze/Silver và Gold đã công bố. Gold hiện thực hóa Star Schema và 7 KPI tuần bằng dbt/DuckDB: 14 models, 14 Parquet và DuckDB portable. Các chi tiết work-pool/worker và shared network trong sơ đồ ban đầu bên dưới là bối cảnh thiết kế, đã được thay bằng flow.serve() và network G6 tách riêng trong triển khai hiện tại. Trạng thái vận hành và số liệu nghiệm thu hiện hành ở README; các phần thiết kế bên dưới giữ bối cảnh quyết định ban đầu.
 
 ## Luồng logic
 
@@ -70,7 +70,7 @@ flowchart TB
 
 Worker process chạy trong một container có đầy đủ runtime, lấy công việc từ work pool và khởi chạy tiến trình con. Cách này tránh yêu cầu Docker socket cho worker ở nguyên mẫu. Work pool và loại worker phải khớp deployment. Nếu chọn worker Docker tạo container độc lập sau này, phải thiết kế thêm quyền socket và networking, không mặc định dùng cấu hình process cho Docker worker. Worker phải online và có mạng ra Cloud để nhận lịch. [Tài liệu worker Prefect](https://www.prefect.io/docs/v3/concepts/workers)
 
-Metadata DB của Superset là dịch vụ vận hành nội bộ theo cấu hình được phiên bản Superset hỗ trợ; nó không thay thế kho DuckDB. Cần chốt image và yêu cầu metadata trước Compose chính thức. MinIO, worker và Superset ở cùng mạng nội bộ; cổng giao diện chỉ mở theo nhu cầu thực nghiệm. Credentials S3 và Prefect cấp riêng theo vai trò.
+Đoạn thiết kế ban đầu trên không mô tả network hiện hành. Triển khai G6 dùng PostgreSQL metadata bền vững và internal network riêng cho Superset/PostgreSQL; không nối MinIO/ETL network. Giao diện chỉ qua SSH tunnel localhost, không mở Internet. Superset không được cấp credentials S3/Prefect/HMAC.
 
 ### Trách nhiệm từng thành phần
 
@@ -438,3 +438,12 @@ Publication manifest gắn original warehouse acceptance, frozen producer ZIP, 1
 Snapshot Gold đang công bố giữ producer 671b060f…; source mới có thêm verifier/test nên fingerprint khác. Archive 71 asset trong historical/gold-671b060f cho phép clone kiểm chứng producer cũ với lock/runtime đúng; archive Silver 20 asset giữ nguyên. Không gọi xác minh fingerprint là tái tạo toàn bộ dữ liệu hoặc DR khác máy. Operation source cũng được lưu Git; manifest lịch sử không bị sửa.
 
 Rollback là CAS được duyệt riêng về một target đã verify. Không tự rollback; first publication chưa có target trước đó và không hỗ trợ xóa pointer tự động. Negative IAM, stale ETag, concurrent create/update và rollback CAS đã thử trên namespace cách ly. Trạng thái Git release phải đối chiếu commit/clone/remote evidence, không suy từ tài liệu.
+
+
+## G6 — Superset serving boundary
+
+CSV → Bronze → Silver → Gold đã nghiệm thu → published pointer/manifest/lineage verification → bản sao DuckDB serving bất biến → read-only bind → Superset. PostgreSQL 16.16 lưu metadata Dashboard bền vững; không lưu kho Gold và không nhận ETL credentials. Superset 6.1.0 có runtime Python 3.10.21/SQLAlchemy 1.4.54/DuckDB 1.5.4 tách khỏi các môi trường Bronze/Silver/Gold/Prefect. Image/dependency inventory nằm trong superset/deployment; không đổi ETL locks.
+
+Hai container G6 chỉ ở internal network riêng, không nối MinIO/ETL network. Giao diện qua host-key-pinned SSH tunnel localhost; requested loopback port publish không có hiệu lực trên internal bridge hiện tại, nên tunnel trỏ private container IP đã xác minh. Gold snapshot không phải DB đang được pipeline ghi. Metadata reproduction dùng container offline và SQLite riêng; production metadata vẫn PostgreSQL.
+
+KPI A/E/D và tỷ lệ chỉ diễn giải tại một offering/week; guard NULL chặn tổng hợp sai grain. Resource filter không đổi mẫu số C; tuần là tương đối. Xem [hợp đồng Dashboard và bằng chứng](g6_acceptance.md), [vận hành/khôi phục/reproduction](superset_operations.md). G7 và thay đổi tài nguyên ngoài phạm vi nghiệm thu này.

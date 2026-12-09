@@ -1,0 +1,22 @@
+{
+  "status": "UI_PASS",
+  "default_ready_observed_within_seconds": 5.652,
+  "multiple_scope_ready_observed_within_seconds": 6.268,
+  "multiple_scope": {
+    "modules": [
+      "AAA",
+      "BBB"
+    ],
+    "presentation": "2013J",
+    "weeks": [
+      1,
+      10
+    ],
+    "clicks": 151749,
+    "non_additive_cards": "NULL / No data",
+    "scope_instruction_visible": true
+  },
+  "default_restored": true,
+  "measurement_limit": "Observation upper bounds include native automation and sampling; not browser Performance API, no render p95 or SLA",
+  "clear_all_note": "Clear All briefly cleared active query masks while default selections remained visible; clicking Apply restored displayed default selection. Stable multi-scope acceptance uses explicit selections then Apply."
+}

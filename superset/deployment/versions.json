@@ -1,0 +1,15 @@
+{
+  "superset": "6.1.0",
+  "python": "3.10.21",
+  "sqlalchemy": "1.4.54",
+  "duckdb": "1.5.4",
+  "duckdb-engine": "0.17.0",
+  "psycopg2-binary": "2.9.11",
+  "postgresql": "16.16",
+  "compose": "5.5.1",
+  "superset_base": "apache/superset:6.1.0@sha256:8b0426ef41beba328549e45371ea181f1c6761a871f167565cdab33c76057fe1",
+  "superset_built_image": "sha256:676134ca86a7237b512c7641b13fb8a1c66849f74af97763e67d3058ae5989e7",
+  "postgres_image": "postgres:16.16-bookworm@sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998",
+  "compose_binary_sha256": "db1889184726840f75c4f9c001048430d4f25b3be3cb084d3ddd762bc0aed576",
+  "runtime_inventory_sha256": "28e94564b976c1f574be61d974bb1673b6252600457c57be7e52059a76ceb610"
+}
