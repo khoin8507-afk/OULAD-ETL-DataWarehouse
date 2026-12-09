@@ -66,3 +66,8 @@ gold-build.env
 gold-publish.env
 gold-verify.env
 *.parquet
+
+# G5: Prefect profiles and local orchestration environments stay private.
+.prefect/
+/.venv-prefect/
+/orchestration/.runtime/

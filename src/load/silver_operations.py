@@ -97,6 +97,8 @@ class CandidateStore:
     def download_file(self,bucket,key,target):return self.client.download_file(bucket,self.key(key),target)
     def put_object(self,**args):
         original=args['Key'];mapped=self.key(original)
+        if original.startswith('quality/'):
+            args.setdefault('IfNoneMatch','*')
         require(args['Bucket']==self.config.bucket and mapped.startswith(self.namespace),'Candidate write outside its namespace')
         if original!=POINTER and not original.startswith('quality/'):
             require(args.get('IfNoneMatch')=='*' and 'IfMatch' not in args,'Candidate artifacts must be immutable')

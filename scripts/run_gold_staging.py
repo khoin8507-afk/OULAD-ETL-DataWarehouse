@@ -1,4 +1,5 @@
 """G4.2: local four-table staging only; no MinIO writes or publication."""
+from src.gold.orchestration_input import source_client
 import argparse
 import hashlib
 import json
@@ -37,7 +38,7 @@ def check_workspace(path):
     return path
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--env',type=Path,required=True);p.add_argument('--workspace',type=Path,required=True);p.add_argument('--expected-dataset',required=True);p.add_argument('--expected-manifest-sha256',required=True);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--env',type=Path,required=True);p.add_argument('--workspace',type=Path,required=True);p.add_argument('--expected-dataset',required=True);p.add_argument('--expected-manifest-sha256',required=True);p.add_argument('--candidate-source',type=Path);p.add_argument('--candidate-source-sha256');a=p.parse_args()
     with recorded_run(a.workspace,check_workspace) as (work,report):
         client=None
         try:
@@ -47,7 +48,7 @@ def main():
             start=time.monotonic();cache=work/'silver';cache.mkdir();profiles=work/'profiles';profiles.mkdir()
             contract=json.loads((ROOT/'config/silver_schema_contract.json').read_text(encoding='utf-8'))
             if contract.get('contract_version')!='oulad-silver-schema-v2':raise GoldSourceError('Unsupported independent source schema version')
-            config=load_config(a.env,role='verify');client=create_client(config,max_attempts=1);report.update({'status':'RUNNING','source_dataset':a.expected_dataset,'source_manifest_sha256':a.expected_manifest_sha256,'identity_role':'verify','minio_writes':0,'tables':{}})
+            config=load_config(a.env,role='verify');client=source_client(config,a.candidate_source,a.candidate_source_sha256);report.update({'status':'RUNNING','source_dataset':a.expected_dataset,'source_manifest_sha256':a.expected_manifest_sha256,'identity_role':'verify','minio_writes':0,'tables':{}})
             report['phase']='source_verification';pointer_bytes,etag=get_bytes(client,config.bucket,'published/silver.json')
             # Validate the approved pointer before following its manifest reference.
             pointer=json.loads(pointer_bytes)

@@ -1,4 +1,5 @@
 """G4.4: two full-scope facts in a private copy of accepted local Gold. No publication."""
+from src.gold.orchestration_input import source_client
 import argparse
 import copy
 import hashlib
@@ -48,7 +49,7 @@ def stats(path,spill):
         return {'fact_enrollment':{'rows':e[0],'null_registration_dates':e[1],'negative_registration_dates':e[2],'null_unregistration_dates':e[3]},'fact_activity_daily':{'rows':a[0],'source_rows':int(a[1]),'clicks':int(a[2]),'negative_day_groups':a[3],'negative_day_source_rows':int(a[4]),'ineligible_groups_retained':a[5]}}
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--env',type=Path,required=True);p.add_argument('--source-workspace',type=Path,required=True);p.add_argument('--cache-workspace',type=Path,required=True);p.add_argument('--workspace',type=Path,required=True);p.add_argument('--expected-dataset',required=True);p.add_argument('--expected-manifest-sha256',required=True);p.add_argument('--expected-gold-manifest-sha256',required=True);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--env',type=Path,required=True);p.add_argument('--source-workspace',type=Path,required=True);p.add_argument('--cache-workspace',type=Path,required=True);p.add_argument('--workspace',type=Path,required=True);p.add_argument('--expected-dataset',required=True);p.add_argument('--expected-manifest-sha256',required=True);p.add_argument('--expected-gold-manifest-sha256',required=True);p.add_argument('--candidate-source',type=Path);p.add_argument('--candidate-source-sha256');a=p.parse_args()
     with recorded_run(a.workspace,check_workspace) as (work,report):
         client=None
         try:
@@ -60,7 +61,7 @@ def main():
             source_db=source/'dimensions.duckdb'
             if source_db.is_symlink() or Path(str(source_db)+'.wal').exists():raise GoldSourceError('Accepted source DB must be closed/checkpointed and not linked')
             if shutil.disk_usage(work).free<10*1024**3:raise GoldSourceError('Need at least 10 GiB free for bounded Gold build/spill/snapshot comparison')
-            spill=work/'spill';spill.mkdir();start=time.monotonic();cfg=load_config(a.env,role='verify');client=create_client(cfg,max_attempts=1)
+            spill=work/'spill';spill.mkdir();start=time.monotonic();cfg=load_config(a.env,role='verify');client=source_client(cfg,a.candidate_source,a.candidate_source_sha256)
             report.update({'status':'RUNNING','source_dataset':a.expected_dataset,'source_manifest_sha256':a.expected_manifest_sha256,'minio_writes':0,'kpi_filters_applied':False,'memory_limit':'1GB','spill_limit':'8GiB','free_bytes_before':shutil.disk_usage(work).free})
             report['phase']='source_verification';pointer,etag=get_bytes(client,cfg.bucket,'published/silver.json');q=json.loads(pointer)
             if q.get('dataset_version')!=a.expected_dataset or q.get('manifest_sha256')!=a.expected_manifest_sha256 or q.get('manifest_key')!=f'manifests/dataset_version={a.expected_dataset}/silver.json':raise GoldSourceError('Published Silver input differs')

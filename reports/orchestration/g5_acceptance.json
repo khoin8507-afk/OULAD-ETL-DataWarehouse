@@ -1,0 +1,430 @@
+{
+  "contract": "oulad-g5-public-acceptance-v1",
+  "g55": "PASS_USER_ACCEPTED",
+  "g56": "PASS",
+  "g57": "PENDING_RELEASE_GATES",
+  "baseline_commit": "db3c484ab49d9b974c0f62c7fc71b9f461a12a9e",
+  "full_build_gold_cloud_run_id": "06b19367-c505-7ab2-8000-b5d094e9951a",
+  "reuse_cloud_runs": [
+    {
+      "cloud_duration_seconds": 13.103905,
+      "flow_run_id": "06b195a9-996f-7241-8000-5b68df3def6e",
+      "original_run_reexecuted": false,
+      "receipt_sha256": {
+        "bronze": "7f48412f5db0f4b07237d4273d2e7fbf4b912d07f8f304995433f02c1e8cd85b",
+        "gold": "c248215cf451f13bbd808de7dc490768ba382e856d73fa85ac4a6b3238a4cc64",
+        "silver": "9d884e7145fbb0f0dad2b1a8b98b1e733d2eee07407be1e46b8cc70a7c5a6f73"
+      },
+      "stage_measurements": {
+        "bronze": {
+          "elapsed_seconds": 1.202861830002803,
+          "minimum_volume_free_bytes_sampled": 246950166528,
+          "peak_directory_bytes_sampled": 2135,
+          "reused_receipt": false,
+          "sha256": "7f48412f5db0f4b07237d4273d2e7fbf4b912d07f8f304995433f02c1e8cd85b",
+          "stage": "bronze"
+        },
+        "gold": {
+          "elapsed_seconds": 1.8038662429971737,
+          "minimum_volume_free_bytes_sampled": 246950326272,
+          "peak_directory_bytes_sampled": 779,
+          "reused_receipt": false,
+          "sha256": "c248215cf451f13bbd808de7dc490768ba382e856d73fa85ac4a6b3238a4cc64",
+          "stage": "gold"
+        },
+        "silver": {
+          "elapsed_seconds": 8.213900294002087,
+          "minimum_volume_free_bytes_sampled": 246950092800,
+          "peak_directory_bytes_sampled": 5524,
+          "reused_receipt": false,
+          "sha256": "9d884e7145fbb0f0dad2b1a8b98b1e733d2eee07407be1e46b8cc70a7c5a6f73",
+          "stage": "silver"
+        }
+      },
+      "state": "Completed",
+      "tasks": [
+        {
+          "duration_seconds": 1.870871,
+          "id": "01a25b0a-57e0-7fa5-8a9b-bcb76c04d5fe",
+          "name": "verified-etl-stage-153",
+          "state": "Completed"
+        },
+        {
+          "duration_seconds": 8.280667,
+          "id": "01a25b0a-3785-7922-a5aa-9129c6c870dd",
+          "name": "verified-etl-stage-a37",
+          "state": "Completed"
+        },
+        {
+          "duration_seconds": 1.268271,
+          "id": "01a25b0a-328e-79af-8989-fa5650b448a5",
+          "name": "verified-etl-stage-b4d",
+          "state": "Completed"
+        }
+      ]
+    },
+    {
+      "cloud_duration_seconds": 9.177345,
+      "flow_run_id": "06b195cd-4ba6-7793-8000-9b63e1d99f1b",
+      "receipt_sha256": {
+        "bronze": "7f48412f5db0f4b07237d4273d2e7fbf4b912d07f8f304995433f02c1e8cd85b",
+        "gold": "c248215cf451f13bbd808de7dc490768ba382e856d73fa85ac4a6b3238a4cc64",
+        "silver": "9d884e7145fbb0f0dad2b1a8b98b1e733d2eee07407be1e46b8cc70a7c5a6f73"
+      },
+      "stage_measurements": {
+        "bronze": {
+          "elapsed_seconds": 1.2027161270016222,
+          "minimum_volume_free_bytes_sampled": 246949982208,
+          "peak_directory_bytes_sampled": 2135,
+          "reused_receipt": true,
+          "sha256": "7f48412f5db0f4b07237d4273d2e7fbf4b912d07f8f304995433f02c1e8cd85b",
+          "stage": "bronze"
+        },
+        "gold": {
+          "elapsed_seconds": 1.80365169000288,
+          "minimum_volume_free_bytes_sampled": 246949953536,
+          "peak_directory_bytes_sampled": 779,
+          "reused_receipt": true,
+          "sha256": "c248215cf451f13bbd808de7dc490768ba382e856d73fa85ac4a6b3238a4cc64",
+          "stage": "gold"
+        },
+        "silver": {
+          "elapsed_seconds": 4.409157681002398,
+          "minimum_volume_free_bytes_sampled": 246949961728,
+          "peak_directory_bytes_sampled": 5524,
+          "reused_receipt": true,
+          "sha256": "9d884e7145fbb0f0dad2b1a8b98b1e733d2eee07407be1e46b8cc70a7c5a6f73",
+          "stage": "silver"
+        }
+      },
+      "state": "Completed",
+      "tasks": [
+        {
+          "duration_seconds": 1.864885,
+          "id": "01a25b12-db2c-7ff2-b33c-da46755e7c4a",
+          "name": "verified-etl-stage-57a",
+          "state": "Completed"
+        },
+        {
+          "duration_seconds": 4.470709,
+          "id": "01a25b12-c9b3-71c2-9423-182b1e3136c3",
+          "name": "verified-etl-stage-62a",
+          "state": "Completed"
+        },
+        {
+          "duration_seconds": 1.263645,
+          "id": "01a25b12-c4c1-7a49-a71f-3264f053f630",
+          "name": "verified-etl-stage-7af",
+          "state": "Completed"
+        }
+      ],
+      "wall_observed_seconds": 22.479
+    }
+  ],
+  "published_pointers": {
+    "bronze": {
+      "etag": "\"da992fc0ef96889522564053cfaa08b0\"",
+      "pointer": {
+        "dataset_version": "d1bfe3ca8dd043ddb73bcf976018de104d657cd95edf1cc268da49b10be25788",
+        "manifest_key": "manifests/dataset_version=d1bfe3ca8dd043ddb73bcf976018de104d657cd95edf1cc268da49b10be25788/bronze.json",
+        "manifest_sha256": "cc5fc09e5418453f3551b62fc5fbaea97f41015e01e6126f04edad7bc2d2d651",
+        "source_version": "3bfc3679cf12764b2c20131e8b1077a3ed67f749c94e5ca77ee1087ff1be3852"
+      }
+    },
+    "gold": {
+      "etag": "\"2c54129cfe469720f39e4e6b60d23b2f\"",
+      "pointer": {
+        "contract": "oulad-gold-publication-v1",
+        "dataset_version": "c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc",
+        "manifest_key": "manifests/gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/gold.json",
+        "manifest_sha256": "461c67511ae71c607e04d3081ebc739eec2c6321f9a3a333a9e7390046120ccf"
+      }
+    },
+    "silver": {
+      "etag": "\"272f268b53c6d50b179a2f24fbead1ad\"",
+      "pointer": {
+        "dataset_version": "2c48cd833cb144ed08d523fe61a1669221e14f6cfede1c3eba469092cb7687bf",
+        "manifest_key": "manifests/dataset_version=2c48cd833cb144ed08d523fe61a1669221e14f6cfede1c3eba469092cb7687bf/silver.json",
+        "manifest_sha256": "e2c26cc31cf557c0c3826dc6302d4c3caf050ec4efae45009d9786908388d635",
+        "source_version": "3bfc3679cf12764b2c20131e8b1077a3ed67f749c94e5ca77ee1087ff1be3852"
+      }
+    }
+  },
+  "gold_processing_fingerprint": "81360f0ba9d4b24fb0a4011beaaa2f6058845e35a2a96d0d197a9424f0a4e686",
+  "gold_acceptance_sha256": "c6bd180248508b7775115694ca801e288ddae9361b11d8a27d17a8f60da9bc5a",
+  "gold_artifact_sha256": "67105ae6c838849937aca466e3208bd8fd57250de702c7a62f125fb16659f591",
+  "metrics": {
+    "silver_rows": 10900970,
+    "silver_metrics": 244,
+    "hmac_rows": 10894378,
+    "hmac_mismatches": 0,
+    "gold_models": 14,
+    "gold_rows": {
+      "dim_course": 22,
+      "dim_relative_day": 569,
+      "dim_resource": 6364,
+      "dim_student": 28785,
+      "fact_activity_daily": 8459320,
+      "fact_enrollment": 32593,
+      "kpi_weekly_engagement": 817,
+      "kpi_weekly_resource": 8613,
+      "mart_weekly_engagement": 817,
+      "mart_weekly_resource": 8613
+    },
+    "fact_clicks": 39605099,
+    "activity_source_rows": 10655280,
+    "kpis": {
+      "absolute_tolerance": 1e-09,
+      "components_preserved": true,
+      "differences": 0,
+      "engagement_kpi_cells": 4902,
+      "engagement_rows": 817,
+      "null_resource_shares": 0,
+      "resource_clicks": 37342849,
+      "resource_rows": 8613,
+      "resource_value_cells": 17226,
+      "total_clicks": 37342849
+    },
+    "kpi_grain_engagement": [
+      "course_key",
+      "week_index"
+    ],
+    "kpi_grain_resource": [
+      "course_key",
+      "week_index",
+      "activity_type"
+    ]
+  },
+  "full_build_benchmark": {
+    "bronze_full_csv_receipt_sha256": "f759e7c1b1874ac30ca8c5dc45dfb013930406235e3d4a38defae5117782813c",
+    "gold_segment": {
+      "cpu_percent_one_core": 84.57159300163718,
+      "cpu_seconds": 930.297681,
+      "final_data_free_gib": 231.796,
+      "measurement_limits": "5s samples; cgroup memory includes page cache; anonymous memory is not exact summed RSS; disk increment includes isolated S3/Docker writes; short peaks can be missed; no cold-cache claim",
+      "minimum_data_free_bytes": 242026278912,
+      "peak_anonymous_memory_sampled_bytes": 1797181440,
+      "peak_cache_sampled_bytes": 192347889,
+      "peak_cgroup_memory_sampled_bytes": 11038441472,
+      "peak_data_disk_increment_sampled_bytes": 10300682240,
+      "peak_spill_sampled_bytes": 7029915648,
+      "wall_seconds": 1100.0120111040014
+    },
+    "limits": "Segmented resumed execution, warm caches, 5s sampled Gold cgroup/volume measurements. Gold disk increment is not an independently measured total CSV-to-publication peak; retain each earlier sample stream for the full campaign envelope. No fabricated RSS or whole-pipeline duration.",
+    "processing_repeated": false,
+    "silver_performance": {
+      "clock": "time.perf_counter",
+      "contract": "oulad-performance-v1",
+      "cpu_percent_machine": 20.315,
+      "cpu_percent_one_core": 81.259,
+      "cpu_seconds_children_observed": 0,
+      "cpu_seconds_root": 85.391551,
+      "duckdb_threads": 1,
+      "elapsed_seconds": 105.086176,
+      "input_parquet_bytes": 33909135,
+      "logical_cpu_count": 4,
+      "memory": {
+        "observed_tree_private_bytes": 0,
+        "observed_tree_rss_bytes": 0,
+        "root_lifetime_peak_rss_bytes": 0,
+        "root_rss_bytes": 0
+      },
+      "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.41",
+      "output_parquet_bytes": 41042079,
+      "peak_interval_cpu_percent_one_core": 0,
+      "phases": {
+        "bronze_read_verify": {
+          "calls": 1,
+          "exclusive_seconds": 0.351892,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.478909
+        },
+        "download_checksum_readback": {
+          "calls": 14,
+          "exclusive_seconds": 0.260153,
+          "parent_scopes": [
+            "bronze_read_verify",
+            "upload_readback_validation"
+          ],
+          "seconds": 0.260153
+        },
+        "great_expectations": {
+          "calls": 3,
+          "exclusive_seconds": 8.560432,
+          "parent_scopes": [
+            "pipeline",
+            "manifest_integrity_readback",
+            "publication_or_reuse_integrity"
+          ],
+          "seconds": 8.560432
+        },
+        "input_manifest_lineage": {
+          "calls": 1,
+          "exclusive_seconds": 0.225331,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.228352
+        },
+        "manifest_commit": {
+          "calls": 1,
+          "exclusive_seconds": 0.011613,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.011613
+        },
+        "manifest_integrity_readback": {
+          "calls": 2,
+          "exclusive_seconds": 0.013842,
+          "parent_scopes": [
+            "input_manifest_lineage",
+            "publication_or_reuse_integrity"
+          ],
+          "seconds": 0.038463
+        },
+        "minio_upload_parquet": {
+          "calls": 7,
+          "exclusive_seconds": 0.394181,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.394181
+        },
+        "normalize_view_definition": {
+          "calls": 1,
+          "exclusive_seconds": 0.005032,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.005032
+        },
+        "output_validation_combined_transform": {
+          "calls": 7,
+          "exclusive_seconds": 20.201137,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 20.201137
+        },
+        "parquet_checksum": {
+          "calls": 7,
+          "exclusive_seconds": 0.030334,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.030334
+        },
+        "parquet_materialization_combined_transform": {
+          "calls": 7,
+          "exclusive_seconds": 11.346631,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 11.346631
+        },
+        "pre_commit_integrity": {
+          "calls": 1,
+          "exclusive_seconds": 0.163191,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.163191
+        },
+        "pseudonymization_identity_materialization": {
+          "calls": 1,
+          "exclusive_seconds": 0.433965,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.433965
+        },
+        "publication_or_reuse_integrity": {
+          "calls": 1,
+          "exclusive_seconds": 0.020164,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.080344
+        },
+        "quality_lexical": {
+          "calls": 1,
+          "exclusive_seconds": 3.651175,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 3.651175
+        },
+        "quality_post_hmac": {
+          "calls": 1,
+          "exclusive_seconds": 13.593449,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 13.593449
+        },
+        "quality_typed_normalize_execution": {
+          "calls": 1,
+          "exclusive_seconds": 5.502258,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 5.502258
+        },
+        "schema_contract": {
+          "calls": 1,
+          "exclusive_seconds": 19.267634,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 19.267634
+        },
+        "silver_view_definition": {
+          "calls": 7,
+          "exclusive_seconds": 0.009158,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.009158
+        },
+        "upload_readback_validation": {
+          "calls": 7,
+          "exclusive_seconds": 20.935946,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 21.069081
+        }
+      },
+      "resource_monitor_status": "UNAVAILABLE",
+      "resource_sample_errors": 0,
+      "resource_samples": 0,
+      "resource_scope": "Python + observed descendants; DuckDB threads are inside Python. Excludes Docker/MinIO/WSL2. Short-lived children may be missed; sampled RSS is a lower bound; lifetime root peak cannot be reset.",
+      "rows": 10900970,
+      "rows_per_second": 103733.625,
+      "sampling_interval_seconds": 0.1,
+      "scope": "ETL after preflight through DB close, excludes report serialization/telemetry upload; phases inclusive, exclusive removes timed children",
+      "unattributed_seconds": 0.10866
+    },
+    "silver_processing_seconds": 105.092
+  },
+  "reuse_benchmark": {
+    "cache": "warm/unspecified, no cold-cache claim",
+    "cgroup_cpu_seconds": 21.221219,
+    "host_wall_seconds": 37.801,
+    "interval_seconds": 2,
+    "minimum_free_bytes": 246949941248,
+    "peak_anonymous_sampled_bytes": 668069888,
+    "peak_cgroup_memory_sampled_bytes": 7340826624,
+    "peak_disk_increment_sampled_bytes": 61440,
+    "rss": "NOT_MEASURED; anonymous is not RSS",
+    "samples": 17,
+    "scope": "One idempotent reuse rerun plus reconciliation; original completed run and offline queue retained separately; NOT full build"
+  },
+  "actual_cost": "UNAVAILABLE_HTTP429_NOT_ZERO",
+  "preservation": "Local production, prior snapshots, original key/registry/CSV preserved; 6 existing users/11 policies unchanged; exception disabled",
+  "end_state": "deployment paused, runner stopped",
+  "release_tag_target": "v0.3.0-prefect-orchestration"
+}

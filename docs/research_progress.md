@@ -1,3 +1,28 @@
+# Current checkpoint — G5.6 PASS / G5.7 release pending (2026-12-09)
+
+G5.1–G5.4 dedicated Prefect Hobby/runtime/Linux locks, isolated Azure MinIO, CSV
+checksum and approved HMAC backup recovery passed. G5.5 executed real CSV Bronze,
+Silver and Gold on Azure, verified Linux acceptance, 110 dbt tests and independent
+KPI reconciliation, then published all three layers with CAS and readback. The exact
+Bronze IAM exception was revoked; existing identities/policies were preserved.
+
+G5.6 verified two actual Azure reuse runs (13.103905s / 9.177345s Cloud duration),
+three Completed tasks each, same 3 receipt hashes, offline stopped-runner queue and
+Cloud request idempotency. Published objects, pointer bytes/ETags and full-build
+receipts stayed unchanged. Deployment paused and runner stopped; Local preserved.
+
+Release preparation integrates CSV/platform/lock/provenance changes and fixes private
+config creation, immutable auxiliary quality telemetry and pinned historical metadata
+reads. G5.7 commit/clone/reproduction/secret/index/remote gates remain required; do not
+infer a release from this document. No G6/G7 action is authorized by this entry.
+
+Limitations: segmented warm-cache full build, sampled cgroup memory (not RSS), no
+continuous whole-pipeline disk peak/comparable full E2E wall time; Azure cost query
+HTTP429 means actual cost unavailable, not zero. Detailed evidence and counts:
+[g5_acceptance.md](g5_acceptance.md). Older entries below retain decision history.
+
+---
+
 # Cập nhật hiện hành — G4.7 (08/12/2026)
 
 Gold đã công bố và verify bằng CAS, 14 models/14 Parquet/portable DuckDB; 4 dimensions, 2 facts, 2 marts, 2 KPI views, 7 KPI. Fact bảo toàn 39.605.099 click; Mart/KPI 37.342.849, 817 engagement và 8.613 resource. Snapshot/manifest/fingerprint và benchmark thực nằm trong README; không thay CSV/Bronze/Silver, key v1, registry hoặc credentials cũ.

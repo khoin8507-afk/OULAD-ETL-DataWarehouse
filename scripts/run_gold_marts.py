@@ -1,4 +1,5 @@
 """G4.5: build two weekly base marts in a verified copy; no KPI ratios or S3 writes."""
+from src.gold.orchestration_input import source_client
 import argparse
 from collections import Counter
 import json,os,shutil
@@ -41,7 +42,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     for n in ('env','source-workspace','source-processing-root','cache-workspace','workspace'):p.add_argument('--'+n,type=Path,required=True)
     for n in ('expected-dataset','expected-manifest-sha256','expected-gold-manifest-sha256','expected-artifact-sha256','expected-source-processing-fingerprint'):p.add_argument('--'+n,required=True)
-    p.add_argument('--baseline-report',type=Path,default=ROOT/'reports/student_vle_analysis/analysis.json');a=p.parse_args()
+    p.add_argument('--baseline-report',type=Path,default=ROOT/'reports/student_vle_analysis/analysis.json');p.add_argument('--candidate-source',type=Path);p.add_argument('--candidate-source-sha256');a=p.parse_args()
     with recorded_run(a.workspace,check_workspace) as (work,report):
         client=None
         try:
@@ -54,7 +55,7 @@ def main():
             if m['processing']['fingerprint']!=a.expected_source_processing_fingerprint or m['artifact']['sha256']!=a.expected_artifact_sha256:raise GoldSourceError('Approved source fingerprint/artifact differs')
             report.update(source_dataset=a.expected_dataset,source_manifest_sha256=a.expected_manifest_sha256,key_version=m['silver']['key_version'],source_gold_acceptance_sha256=a.expected_gold_manifest_sha256,source_processing_fingerprint=a.expected_source_processing_fingerprint,source_artifact_sha256=a.expected_artifact_sha256)
             baseline_hash=checksum(a.baseline_report);spill=work/'spill';spill.mkdir()
-            report['phase']='configuration';cfg=load_config(a.env,role='verify');client=create_client(cfg,max_attempts=1)
+            report['phase']='configuration';cfg=load_config(a.env,role='verify');client=source_client(cfg,a.candidate_source,a.candidate_source_sha256)
             pointer,etag=get_bytes(client,cfg.bucket,'published/silver.json');q=json.loads(pointer)
             if q.get('dataset_version')!=a.expected_dataset or q.get('manifest_sha256')!=a.expected_manifest_sha256 or q.get('manifest_key')!=f'manifests/dataset_version={a.expected_dataset}/silver.json':raise GoldSourceError('Published Silver differs from approved input')
             raw,_=get_bytes(client,cfg.bucket,q['manifest_key'])

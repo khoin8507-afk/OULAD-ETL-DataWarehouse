@@ -17,7 +17,8 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for n in ('env','workspace','producer-code'):parser.add_argument('--'+n,type=Path,required=True)
     for n in ('expected-dataset','expected-manifest-sha256'):parser.add_argument('--'+n,required=True)
-    a=parser.parse_args()
+    parser.add_argument('--candidate-source',type=Path);parser.add_argument('--candidate-source-sha256');a=parser.parse_args()
+    if (a.candidate_source is None)!=(a.candidate_source_sha256 is None):raise GoldSourceError('Candidate record/checksum required together')
     with recorded_run(a.workspace,check_workspace) as (work,report):
         identity=processing_identity()
         if identity!=processing_identity(a.producer_code):raise GoldSourceError('Frozen current producer source differs')
@@ -34,7 +35,9 @@ def main():
             for stage,module in [('staging','run_gold_staging'),('dimensions','run_gold_dimensions'),('facts','run_gold_facts'),('marts','run_gold_marts'),('kpis','run_gold_kpis')]:
                 report['phase']=stage;target=work/stage
                 args=[sys.executable,'-B','-m','scripts.'+module,'--workspace',str(target),'--expected-dataset',a.expected_dataset,'--expected-manifest-sha256',a.expected_manifest_sha256]
-                if stage!='kpis':args+=['--env',str(a.env)]
+                if stage!='kpis':
+                    args+=['--env',str(a.env)]
+                    if a.candidate_source is not None:args+=['--candidate-source',str(a.candidate_source),'--candidate-source-sha256',a.candidate_source_sha256 or '']
                 if parent is not None:args+=['--source-workspace',str(parent),'--expected-gold-manifest-sha256',parent_hash]
                 if stage in ('facts','marts','kpis'):args+=['--cache-workspace',str(work/'staging')]
                 if stage in ('marts','kpis'):args+=['--source-processing-root',str(a.producer_code),'--expected-source-processing-fingerprint',identity['fingerprint'],'--expected-artifact-sha256',m['artifact']['sha256']]
@@ -78,7 +81,7 @@ def main():
             report['phase']='warehouse_tests';profiles=serve/'profiles';profiles.mkdir();spill=serve/'spill';spill.mkdir()
             profile=local_fact_profile(json.loads((ROOT/'dbt/profiles.yml.example').read_text(encoding='utf-8')),spill);(profiles/'profiles.yml').write_text(json.dumps(profile),encoding='utf-8')
             env.update(OULAD_GOLD_DUCKDB_PATH=dbpath.as_posix(),OULAD_GOLD_SILVER_DIR=(work/'staging/silver').as_posix(),DBT_TARGET_PATH=(serve/'target').as_posix())
-            with phase('warehouse_quality'),(work/'warehouse-tests.log').open('xb') as log:r=subprocess.run([str(Path(sys.executable).with_name('dbt.exe')),'--log-path',str(serve/'logs'),'test','--project-dir',str(ROOT/'dbt'),'--profiles-dir',str(profiles),'--vars',json.dumps({'gold_hmac_key_version':m['silver']['key_version']})],cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
+            with phase('warehouse_quality'),(work/'warehouse-tests.log').open('xb') as log:r=subprocess.run([str(Path(sys.executable).with_name('dbt.exe' if os.name=='nt' else 'dbt')),'--log-path',str(serve/'logs'),'test','--project-dir',str(ROOT/'dbt'),'--profiles-dir',str(profiles),'--vars',json.dumps({'gold_hmac_key_version':m['silver']['key_version']})],cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
             if r.returncode:raise GoldSourceError('Portable Gold tests failed')
             run_report={'status':'PASS',**baseline,'key_version':m['silver']['key_version'],'parquet':tables,'operation':'portable_full_warehouse','all_models':14,'fact_clicks':39605099,'eligible_clicks':37342849}
             with phase('warehouse_acceptance'):h=seal_acceptance(serve,'dimensions.duckdb','warehouse',run_report,identity,m['silver'],'target/run_results.json','target/manifest.json',parent=parent_hash)

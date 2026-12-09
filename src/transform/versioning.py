@@ -18,6 +18,7 @@ from src.quality.metric_registry import CURRENT_CONTRACT
 from src.transform.normalize import TYPES, NULLABLE
 from src.quality.schema_contract import load_contract, validate_contract, SchemaError, SCHEMA_VERSION
 from src.transform.key_registry import validate_reference,KeyRegistryError
+from src.transform.linux_profile import strict_linux_dependencies,verify_source_export,valid_export_lineage,EXPORT
 
 CONTRACT = 'oulad-silver-v4'
 VERSION_CONTRACT = 'oulad-processing-v1'
@@ -78,7 +79,9 @@ def processing_files(root):
     for relative in ASSETS:
         if not (root/relative).is_file() or (root/relative).is_symlink():
             raise VersionError('Missing or linked processing configuration')
-    return sorted(found | set(ASSETS))
+    extra={EXPORT} if (root/EXPORT).is_file() else set()
+    if extra and (root/EXPORT).is_symlink():raise VersionError('Linked source-export provenance')
+    return sorted(found | set(ASSETS) | extra)
 
 
 def dependency_versions():
@@ -109,7 +112,10 @@ def locked_dependencies(root):
             raise VersionError('Duplicate dependency lock entry')
         locked[name] = version
     actual = dependency_versions()
-    if locked != actual:
+    if platform.system()=='Linux':
+        try:actual=strict_linux_dependencies(root,locked,actual)
+        except ValueError:raise VersionError('Installed processing dependencies do not match the explicit Linux lock profile') from None
+    elif locked != actual:
         raise VersionError('Installed processing dependencies do not match the versioned lock')
     for line in (Path(root)/'requirements.txt').read_text(encoding='utf-8-sig').splitlines():
         if not line or line.startswith('#'):
@@ -159,6 +165,10 @@ def build_processing(root, bronze_pointer, config, key_version, binding,key_regi
 
 def git_provenance(root):
     root = Path(root).resolve()
+    if not (root/'.git').exists() and (root/EXPORT).exists():
+        if platform.system()!='Linux':raise VersionError('Source-export profile is restricted to Linux')
+        try:return verify_source_export(root,os.environ.get('OULAD_SOURCE_PROVENANCE_SHA256',''))
+        except (ValueError,OSError):raise VersionError('Verified source-export provenance is unavailable') from None
     env = {**os.environ,'GIT_OPTIONAL_LOCKS':'0'}
     def git(*args):
         result = subprocess.run(['git','--no-optional-locks','-c','core.fsmonitor=false','-C',str(root),*args],
@@ -254,10 +264,11 @@ def validate_lineage(manifest):
                 or any(type(v) is not str or not v for v in spec['runtime'].values())):
             raise VersionError('Processing dependency lineage is incomplete')
         git = lineage['git']
-        if (type(git) is not dict or set(git) != {'commit','working_tree','scope'}
-                or type(git['commit']) is not str or not re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})',git['commit'])
-                or git['working_tree'] not in ('clean','dirty') or git['scope'] != 'repository-including-untracked'
-                or lineage != make_lineage(spec,manifest['input'],git)):
+        legacy_git=(type(git) is dict and set(git)=={'commit','working_tree','scope'}
+            and type(git['commit']) is str and re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})',git['commit'])
+            and git['working_tree'] in ('clean','dirty') and git['scope']=='repository-including-untracked')
+        export_git=(spec['runtime'].get('system')=='Linux' and valid_export_lineage(git,files))
+        if (not legacy_git and not export_git) or lineage != make_lineage(spec,manifest['input'],git):
             raise VersionError('Manifest lineage does not match its processing identity')
     except (KeyError,TypeError,AttributeError):
         raise VersionError('Required lineage fields are missing or invalid') from None

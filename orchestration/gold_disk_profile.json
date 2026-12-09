@@ -1,0 +1,14 @@
+{
+  "contract": "oulad-g5-disk-profile-v1",
+  "scope": "Windows G4.7 full-3 retained directories; planning reference, not a Linux benchmark",
+  "retained_bytes": {
+    "staging": 40709886,
+    "dimensions": 8944652,
+    "facts": 1188306322,
+    "marts": 793491869,
+    "kpis": 791427428,
+    "serving": 605970601
+  },
+  "historical_sampled_spill_bytes": 6080790528,
+  "configured_gold_spill_cap_bytes": 8589934592
+}

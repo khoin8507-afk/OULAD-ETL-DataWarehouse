@@ -2,7 +2,7 @@
 
 Đề tài NCKH: **Xây dựng pipeline ETL và kho dữ liệu phân tích hoạt động học tập từ bộ dữ liệu OULAD**.
 
-Bronze/Silver và Gold đã triển khai, kiểm định và công bố trên MinIO riêng tư. Gold có 14 dbt models: 4 staging, 4 dimension, 2 fact, 2 mart và 2 KPI views phục vụ 7 KPI tuần. Prefect và Superset chưa triển khai.
+Bronze/Silver và Gold đã triển khai, kiểm định và công bố trên MinIO riêng tư. Gold có 14 dbt models: 4 staging, 4 dimension, 2 fact, 2 mart và 2 KPI views phục vụ 7 KPI tuần. Prefect Cloud Hobby đã chạy trên Windows/Azure Linux qua `flow.serve()`; G5.5 full CSV và G5.6 verification-only đã PASS. Superset chưa triển khai.
 
 G4.7 đã có bằng chứng 237 kiểm thử riêng biệt (127 fixture Gold + 110 dbt; gồm 234 đã chạy trước sửa read-back và 27 targeted có 24 bài chạy lại). Bản release bổ sung 3 kiểm thử archive; clone/venv mới phải chạy đủ 130 fixture. Không cộng các lượt trùng thành số bài độc lập. Git release chỉ được xác nhận khi commit, clone và remote verification thực thi thành công.
 
@@ -163,3 +163,26 @@ Gold đã công bố dataset `50a86aaf5504ff2c9ac3693fd9a323dc1a6615ec6aacd2d4e2
 Nguồn producer Gold cũ được đóng băng tại `historical/gold-671b060f/` (71 asset), không chứa dữ liệu hay secret. `python -m scripts.verify_historical_gold_source --help` xác minh archive, inventory và fingerprint bằng dependency/runtime đúng; chỉ đọc AST/hash, không chạy code archive. Clone mới không tự có credentials, HMAC/registry, dữ liệu hoặc quyền production; khôi phục/thiết lập chúng theo quy trình riêng đã phê duyệt.
 
 Benchmark 3 full build thực: min/median/max 1023,106 / 1112,193 / 1126,518 giây, 1 thread/1GB. Qua nguồn 10.694.259 dòng của 4 bảng, throughput khoảng 9.493–10.453 dòng/s. Peak RSS khoảng 1,36–1,37 GiB; spill sampled peak khoảng 5,60–5,66 GiB. Parquet 142.689.905 byte, DB 460.599.296–462.172.160 byte. Không gọi cache warm run là cold; OS cache không kiểm soát, không đo tổng RAM Docker/WSL2; verify-only reuse khoảng 0,45–0,52 giây không phải full build. HMAC/registry DR chỉ thử trên cùng máy/account, chưa chứng minh cross-machine.
+
+
+## G5 — Prefect orchestration (2026-12-09)
+
+Dedicated runtime environments invoke the existing Bronze/Silver/Gold runners. Full
+build begins with all seven real CSV files; verification-only is a separate mode.
+Cloud holds status and aggregate identifiers; secrets/data remain in private local
+or Azure storage. Hobby uses `flow.serve()` without a pool, Serverless or schedule.
+
+Azure full CSV lineage, quality/110 dbt tests, isolated CAS publication and subsequent
+reuse/idempotent rerun passed. Accepted pointers and original receipts were unchanged
+by reuse. The temporary exact-key Bronze publishing identity was disabled and left
+with a deny-only policy; never enable it for ordinary runs. Publication is a separate
+explicit approval-controlled operation, absent from the default flow.
+
+- [G5 acceptance and measurement limits](docs/g5_acceptance.md)
+- [Orchestration setup and operation](orchestration/README.md)
+- [Azure runtime and recovery runbook](docs/prefect_operations.md)
+
+A code release does not re-certify an old dataset with a new processing fingerprint.
+Historical frozen producers/manifests remain immutable. Release identity and remote
+commit/tag must be verified by the release controller; evidence of G5 runtime PASS
+alone is not evidence of a completed Git release. No G6/Superset deployment occurs.

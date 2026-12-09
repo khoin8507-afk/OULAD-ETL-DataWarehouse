@@ -1,4 +1,5 @@
 """G4.3: four local Gold dimensions from accepted G4.2 cache. GET-only source pin."""
+from src.gold.orchestration_input import source_client
 import argparse
 import hashlib
 import json
@@ -56,7 +57,7 @@ def validate_dimensions(path,key_version):
     return report
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--env',type=Path,required=True);p.add_argument('--source-workspace',type=Path,required=True);p.add_argument('--workspace',type=Path,required=True);p.add_argument('--expected-dataset',required=True);p.add_argument('--expected-manifest-sha256',required=True);p.add_argument('--expected-gold-manifest-sha256',required=True);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--env',type=Path,required=True);p.add_argument('--source-workspace',type=Path,required=True);p.add_argument('--workspace',type=Path,required=True);p.add_argument('--expected-dataset',required=True);p.add_argument('--expected-manifest-sha256',required=True);p.add_argument('--expected-gold-manifest-sha256',required=True);p.add_argument('--candidate-source',type=Path);p.add_argument('--candidate-source-sha256');a=p.parse_args()
     with recorded_run(a.workspace,check_workspace) as (work,report):
         client=None
         try:
@@ -65,7 +66,7 @@ def main():
             if sys.prefix==sys.base_prefix or Path(sys.prefix).resolve()==(ROOT/'.venv').resolve():raise GoldSourceError('Use the existing dedicated Gold venv')
             source=a.source_workspace.resolve();verify_acceptance(source,a.expected_gold_manifest_sha256,a.expected_dataset,a.expected_manifest_sha256,'staging');accepted=json.loads((source/'acceptance.json').read_text(encoding='utf-8'))
             if source.is_relative_to(ROOT.resolve()) or accepted.get('status')!='PASS' or accepted.get('source_dataset')!=a.expected_dataset or accepted.get('source_manifest_sha256')!=a.expected_manifest_sha256:raise GoldSourceError('G4.2 source acceptance differs')
-            start=time.monotonic();cfg=load_config(a.env,role='verify');client=create_client(cfg,max_attempts=1)
+            start=time.monotonic();cfg=load_config(a.env,role='verify');client=source_client(cfg,a.candidate_source,a.candidate_source_sha256)
             report.update({'status':'RUNNING','source_dataset':a.expected_dataset,'source_manifest_sha256':a.expected_manifest_sha256,'identity_role':'verify','source_cache_reused':True,'minio_writes':0})
             report['phase']='source_verification';pointer,etag=get_bytes(client,cfg.bucket,'published/silver.json');q=json.loads(pointer)
             if q.get('dataset_version')!=a.expected_dataset or q.get('manifest_sha256')!=a.expected_manifest_sha256 or q.get('manifest_key')!=f'manifests/dataset_version={a.expected_dataset}/silver.json':raise GoldSourceError('Published snapshot differs from explicitly approved source')

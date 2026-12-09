@@ -1,3 +1,25 @@
+# Current operational status — 2026-12-09
+
+G5 runs Prefect Cloud Hobby with a local process Runner via `flow.serve()` on Windows
+and the isolated Azure Linux VM. There is no Process Work Pool, Serverless pool or
+automatic schedule. The older work-pool/worker diagrams below describe initial design
+options, not current infrastructure. Superset remains planned and unauthorized here.
+
+Existing CLI adapters execute CSV → Bronze → Silver → Gold sequentially in separate
+locked environments. Candidate lineage is explicit; published verification is GET/HEAD
+only. Private configs bind source hashes, runtime locks, key registry, accepted parent
+manifests and pointer bytes/ETags. Export provenance is an anchored reviewed-export
+claim, never a fabricated Git checkout. Linux creates its own acceptance; Windows
+acceptance is historical. Controlled publication uses immutable objects and CAS outside
+the default flow, with journals and no unconditional pointer fallback.
+
+Azure uses a private MinIO network with no API/Console host port, Data Disk workspaces,
+UID10001 and separate admin/runtime identities. HMAC/registry/profile live in unswapped
+private tmpfs and require approved recovery after reboot. See
+[prefect_operations.md](prefect_operations.md) and [g5_acceptance.md](g5_acceptance.md).
+
+---
+
 # Kiến trúc pipeline và thiết kế sản phẩm
 
 Cập nhật 08/12/2026: Bronze/Silver và Gold đã công bố. Gold hiện thực hóa Star Schema và 7 KPI tuần bằng dbt/DuckDB: 14 models, 14 Parquet và DuckDB portable. Prefect/Superset trong sơ đồ vẫn là kế hoạch, chưa triển khai. Trạng thái vận hành và số liệu nghiệm thu hiện hành ở README; các phần thiết kế bên dưới giữ bối cảnh quyết định ban đầu.
