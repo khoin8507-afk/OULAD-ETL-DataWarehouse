@@ -1,3 +1,7 @@
+## Final research handover — G7
+
+G5_COMPLETE and G6_COMPLETE were accepted at their verified tags. The final research release is `v1.0.0-research-complete`, confirmed only after native remote/ACL gates. Actual topology, persistent/volatile boundaries, recovery and scope limits: [technical handover](technical_handover.md), [requirements matrix](final_requirements_matrix.md), [research evidence](research_evidence.md). No runtime, data, IAM or dependency change is introduced by G7. Historical diagrams below retain their labelled design context.
+
 # Current operational status — 2026-12-09
 
 G5 runs Prefect Cloud Hobby with a local process Runner via `flow.serve()` on Windows

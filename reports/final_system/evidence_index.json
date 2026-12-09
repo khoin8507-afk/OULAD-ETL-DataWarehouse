@@ -1,0 +1,75 @@
+{
+  "scope": "Versioned public aggregate evidence; immutable parent evidence retained; no raw data or secret files",
+  "files": [
+    {
+      "path": "reports/final_system/benchmark.json",
+      "sha256": "dae90e3f5df6014fe46808fb9af9480cd143220fee2687f2a08864943f421adf",
+      "bytes": 23154
+    },
+    {
+      "path": "reports/final_system/manifest_inventory.json",
+      "sha256": "27adc5f1af5efa7fe36b60d1ef74e558319b9c9cc36a07f9044cd54dbb0f5a49",
+      "bytes": 13352
+    },
+    {
+      "path": "reports/final_system/requirements_matrix.json",
+      "sha256": "d8a845b99bc0799376995f40396fda7e4e88888db8db1f2ca75ea0f188cb5d8c",
+      "bytes": 4590
+    },
+    {
+      "path": "reports/final_system/research_metrics.json",
+      "sha256": "0e2a0f095e9e0d60d785682189faf3da9f7597b53eefa269355871b0df6586cb",
+      "bytes": 2216
+    },
+    {
+      "path": "reports/final_system/runtime_preservation.json",
+      "sha256": "e52adfab5d23880b93eecb51124244cd8ae0719a87a2539d1a357fb6d8a1127d",
+      "bytes": 1495
+    },
+    {
+      "path": "reports/final_system/service_state.json",
+      "sha256": "dd53729d565dea5b6c5fbf1c2b1f96280dd1748384378228ce3753a30ce66eed",
+      "bytes": 2934
+    },
+    {
+      "path": "reports/final_system/test_release_ledger.json",
+      "sha256": "0c19d8224f5331afd198ff8e0ca2f2667de0c83b84d1aa508530820e37125195",
+      "bytes": 1653
+    },
+    {
+      "path": "reports/orchestration/g5_acceptance.json",
+      "sha256": "4e4feb5e744d14e85717fcf5f449a791e05d8c14c9e850874b53f6df2823e3ba",
+      "bytes": 15310
+    },
+    {
+      "path": "reports/superset/g6_acceptance.json",
+      "sha256": "d126522cf2063f0bbee5e25549cdc3005ab230d8bce2e9b6d320ca10fc6fb1f1",
+      "bytes": 1511
+    },
+    {
+      "path": "reports/superset/screenshots/01-final-overview.jpg",
+      "sha256": "0cfabfb67fb487e72c5095e52f2ad099d6b143c263ea9e499e1b494ba5b5de91",
+      "bytes": 156304
+    },
+    {
+      "path": "reports/superset/screenshots/02-final-trend-participation.jpg",
+      "sha256": "3994cacda90d1445d5bf0e9bb3e4c2556aa3c5e40afd8267441385a815b37fcb",
+      "bytes": 185781
+    },
+    {
+      "path": "reports/superset/screenshots/03-final-intensity-resources.jpg",
+      "sha256": "623a300703e337516d87663a2c952cebbb26a9ae383c4d314c68cdbfaa19b013",
+      "bytes": 196391
+    },
+    {
+      "path": "reports/superset/screenshots/04-final-multi-grain.jpg",
+      "sha256": "2585fd3575248c886b0f9b75484162788a67efdac021390d26b5af9531c7a086",
+      "bytes": 159648
+    },
+    {
+      "path": "superset/exports/oulad-learning-analytics.zip",
+      "sha256": "89e44e27160fa394652fb06e36e3dcf0468a642c7f514d399efeab882b07efbd",
+      "bytes": 61603
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "releases": [
+    {
+      "tag": "v0.1.0-silver-hardened",
+      "annotated_tag_object": "cec5b8c0ce3b6394c89a9d589bca206962e43310",
+      "commit": "fd751be001dd9ce483f0b3cf76f6e069521504bc",
+      "clone_tests_passed": 294,
+      "cli_help_checks_passed": 10,
+      "scope": "Full Silver release clone suite; fresh locked venv; GR2 accepted"
+    },
+    {
+      "tag": "v0.2.0-gold-warehouse",
+      "annotated_tag_object": "f654b4f7f40296fb51a7efd4a24ee7ed15316337",
+      "commit": "db3c484ab49d9b974c0f62c7fc71b9f461a12a9e",
+      "clone_tests_passed": 130,
+      "cli_help_checks_passed": null,
+      "scope": "Gold fixtures on independent release clone; 110 dbt warehouse tests separate"
+    },
+    {
+      "tag": "v0.3.0-prefect-orchestration",
+      "annotated_tag_object": "2b889540ba9d1385794a8cc339c4dab6bec6d115",
+      "commit": "001525b53d82c531ceae3a3be08850fad57b1819",
+      "clone_tests_passed": 189,
+      "cli_help_checks_passed": 13,
+      "scope": "130 Gold + 59 orchestration fixtures; selected release scope, not all Silver tests"
+    },
+    {
+      "tag": "v0.4.0-superset-dashboard",
+      "annotated_tag_object": "d4354c75f0553e28f62041274cd2cff7b405cd01",
+      "commit": "671feb0360910ee181e03f53b9971613b789792b",
+      "clone_tests_passed": 5,
+      "cli_help_checks_passed": 1,
+      "scope": "G6 boundary fixtures; heavy G5 tests reused; no new ETL build"
+    }
+  ],
+  "do_not_sum": "Suites overlap across releases. No project-wide distinct-test total is claimed. dbt 110 IDs are not multiplied by reruns. G6.3 45 checks and G6.4 21 assertions are separate evidence categories."
+}

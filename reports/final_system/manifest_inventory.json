@@ -1,0 +1,271 @@
+{
+  "status": "PASS",
+  "kind": "Accepted published metadata read, no artifact re-download",
+  "layers": {
+    "bronze": {
+      "dataset_version": "d1bfe3ca8dd043ddb73bcf976018de104d657cd95edf1cc268da49b10be25788",
+      "manifest_sha256": "cc5fc09e5418453f3551b62fc5fbaea97f41015e01e6126f04edad7bc2d2d651",
+      "tables": {
+        "assessments": {
+          "rows": 206,
+          "parquet_bytes": 3243,
+          "parquet_key": "bronze/source_version=3bfc3679cf12764b2c20131e8b1077a3ed67f749c94e5ca77ee1087ff1be3852/table=assessments/part-00000.parquet",
+          "parquet_sha256": "08de389de6839588cc5204e5eed4a8f89b44a231b6a558fca43a3f7d0e686102"
+        },
+        "courses": {
+          "rows": 22,
+          "parquet_bytes": 1462,
+          "parquet_key": "bronze/source_version=3bfc3679cf12764b2c20131e8b1077a3ed67f749c94e5ca77ee1087ff1be3852/table=courses/part-00000.parquet",
+          "parquet_sha256": "74905a7e0d08e2faa53e242b2c38f2d32e46db6b4fb17171e2c608d26a139454"
+        },
+        "studentAssessment": {
+          "rows": 173912,
+          "parquet_bytes": 885068,
+          "parquet_key": "bronze/source_version=3bfc3679cf12764b2c20131e8b1077a3ed67f749c94e5ca77ee1087ff1be3852/table=studentAssessment/part-00000.parquet",
+          "parquet_sha256": "321b33fbe300b39415b7e64007d97ab493794efec8f18b045216c6fc361afd4a"
+        },
+        "studentInfo": {
+          "rows": 32593,
+          "parquet_bytes": 238193,
+          "parquet_key": "bronze/source_version=3bfc3679cf12764b2c20131e8b1077a3ed67f749c94e5ca77ee1087ff1be3852/table=studentInfo/part-00000.parquet",
+          "parquet_sha256": "c14f1d3f35d6185d717a900e8bd818aca57275379b2cca7d8f25743a8e8e3498"
+        },
+        "studentRegistration": {
+          "rows": 32593,
+          "parquet_bytes": 214700,
+          "parquet_key": "bronze/source_version=3bfc3679cf12764b2c20131e8b1077a3ed67f749c94e5ca77ee1087ff1be3852/table=studentRegistration/part-00000.parquet",
+          "parquet_sha256": "6cd98de489fdbae03d51103b44bae29af17e383af346ea949660de39dbdaf5ce"
+        },
+        "studentVle": {
+          "rows": 10655280,
+          "parquet_bytes": 32531145,
+          "parquet_key": "bronze/source_version=3bfc3679cf12764b2c20131e8b1077a3ed67f749c94e5ca77ee1087ff1be3852/table=studentVle/part-00000.parquet",
+          "parquet_sha256": "899e9e6b4e1ede9aaba5e91395a7135c2eea8b8e17e632a1eb6d9d651716e135"
+        },
+        "vle": {
+          "rows": 6364,
+          "parquet_bytes": 35324,
+          "parquet_key": "bronze/source_version=3bfc3679cf12764b2c20131e8b1077a3ed67f749c94e5ca77ee1087ff1be3852/table=vle/part-00000.parquet",
+          "parquet_sha256": "db3987ef7bb6cd3359719ddca5f70928ec801e81bfe5200f1f3835699f100bea"
+        }
+      },
+      "files": {},
+      "artifact": null,
+      "total_rows": null,
+      "total_parquet_bytes": null,
+      "source": {},
+      "measured_table_rows": 10900970,
+      "table_parquet_bytes_sum": 33909135
+    },
+    "silver": {
+      "dataset_version": "2c48cd833cb144ed08d523fe61a1669221e14f6cfede1c3eba469092cb7687bf",
+      "manifest_sha256": "e2c26cc31cf557c0c3826dc6302d4c3caf050ec4efae45009d9786908388d635",
+      "tables": {
+        "assessments": {
+          "rows": 206,
+          "parquet_bytes": 3296,
+          "parquet_key": "silver/dataset_version=2c48cd833cb144ed08d523fe61a1669221e14f6cfede1c3eba469092cb7687bf/table=assessments/part-00000.parquet",
+          "parquet_sha256": "f03fea0f63e7a51056bd2b34daf6729d46c306c72436ff285627e88e194ab9c6"
+        },
+        "courses": {
+          "rows": 22,
+          "parquet_bytes": 1452,
+          "parquet_key": "silver/dataset_version=2c48cd833cb144ed08d523fe61a1669221e14f6cfede1c3eba469092cb7687bf/table=courses/part-00000.parquet",
+          "parquet_sha256": "8f7b9c419b96a790aa4a24970e4cca91178a625915ebe7ba95d6489349aa6381"
+        },
+        "studentAssessment": {
+          "rows": 173912,
+          "parquet_bytes": 1689929,
+          "parquet_key": "silver/dataset_version=2c48cd833cb144ed08d523fe61a1669221e14f6cfede1c3eba469092cb7687bf/table=studentAssessment/part-00000.parquet",
+          "parquet_sha256": "179dfcfea7f2803b552d86cdc0a0ee7245609b200b3e1850b68e8b6249f9c0b2"
+        },
+        "studentInfo": {
+          "rows": 32593,
+          "parquet_bytes": 1219510,
+          "parquet_key": "silver/dataset_version=2c48cd833cb144ed08d523fe61a1669221e14f6cfede1c3eba469092cb7687bf/table=studentInfo/part-00000.parquet",
+          "parquet_sha256": "3aa976f1b7cbe07d50a518a87dce5f94d311a45c6e9e9d19932accdf5330cdb6"
+        },
+        "studentRegistration": {
+          "rows": 32593,
+          "parquet_bytes": 1182980,
+          "parquet_key": "silver/dataset_version=2c48cd833cb144ed08d523fe61a1669221e14f6cfede1c3eba469092cb7687bf/table=studentRegistration/part-00000.parquet",
+          "parquet_sha256": "57672b684f90ecbba6151a97bdc15612cf3e0c4a10db29d34c7fe344225f272b"
+        },
+        "studentVle": {
+          "rows": 10655280,
+          "parquet_bytes": 36913705,
+          "parquet_key": "silver/dataset_version=2c48cd833cb144ed08d523fe61a1669221e14f6cfede1c3eba469092cb7687bf/table=studentVle/part-00000.parquet",
+          "parquet_sha256": "bb9d70da8d6c86e04979d66cd374339d3aedee6a3936d27bfe5cc51491470741"
+        },
+        "vle": {
+          "rows": 6364,
+          "parquet_bytes": 31207,
+          "parquet_key": "silver/dataset_version=2c48cd833cb144ed08d523fe61a1669221e14f6cfede1c3eba469092cb7687bf/table=vle/part-00000.parquet",
+          "parquet_sha256": "2eaa8e6f690c3a9213f0218e9e297ca3b5e738edb8143712b859a1306165b34a"
+        }
+      },
+      "files": {},
+      "artifact": null,
+      "total_rows": null,
+      "total_parquet_bytes": null,
+      "source": {},
+      "measured_table_rows": 10900970,
+      "table_parquet_bytes_sum": 41042079
+    },
+    "gold": {
+      "dataset_version": "c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc",
+      "manifest_sha256": "461c67511ae71c607e04d3081ebc739eec2c6321f9a3a333a9e7390046120ccf",
+      "tables": {
+        "dim_course": {
+          "rows": 22,
+          "bytes": 1897
+        },
+        "dim_relative_day": {
+          "rows": 569,
+          "bytes": 3276
+        },
+        "dim_resource": {
+          "rows": 6364,
+          "bytes": 242812
+        },
+        "dim_student": {
+          "rows": 28785,
+          "bytes": 1019848
+        },
+        "fact_activity_daily": {
+          "rows": 8459320,
+          "bytes": 101999732
+        },
+        "fact_enrollment": {
+          "rows": 32593,
+          "bytes": 1130206
+        },
+        "kpi_weekly_engagement": {
+          "rows": 817,
+          "bytes": 32348
+        },
+        "kpi_weekly_resource": {
+          "rows": 8613,
+          "bytes": 93231
+        },
+        "mart_weekly_engagement": {
+          "rows": 817,
+          "bytes": 11511
+        },
+        "mart_weekly_resource": {
+          "rows": 8613,
+          "bytes": 24399
+        },
+        "stg_courses": {
+          "rows": 22,
+          "bytes": 1452
+        },
+        "stg_student_registration": {
+          "rows": 32593,
+          "bytes": 1182980
+        },
+        "stg_student_vle": {
+          "rows": 10655280,
+          "bytes": 36913705
+        },
+        "stg_vle": {
+          "rows": 6364,
+          "bytes": 31207
+        }
+      },
+      "files": {
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/metadata/acceptance.json": {
+          "bytes": 12991,
+          "sha256": "bff1a44187b61712da9189346deae24a38e52f791cc470057b1be9e894fc70f6"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/metadata/gold-acceptance.json": {
+          "bytes": 26181,
+          "sha256": "c6bd180248508b7775115694ca801e288ddae9361b11d8a27d17a8f60da9bc5a"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/metadata/producer-code.zip": {
+          "bytes": 200111,
+          "sha256": "662668030320b982cca2535e81cb36669a59300c5ae803b7f3276323cabaa711"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/metadata/target/manifest.json": {
+          "bytes": 1088681,
+          "sha256": "924b396a57d37dbb3fe8e25f8d60b60c1f61fa4066d46bffc1e78f51238101dc"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/metadata/target/run_results.json": {
+          "bytes": 107168,
+          "sha256": "bf698ba4b9ae6f4558c870ce056e98a0f6cc61d4be6add0a10a6ab86613c17cf"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/serving/dimensions.duckdb": {
+          "bytes": 460861440,
+          "sha256": "67105ae6c838849937aca466e3208bd8fd57250de702c7a62f125fb16659f591"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/table=dim_course/part-00000.parquet": {
+          "bytes": 1897,
+          "sha256": "26292dc55fdd5fb6444759d0c3d0518781d35bfa19a5ad339139633eb36fcde7"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/table=dim_relative_day/part-00000.parquet": {
+          "bytes": 3276,
+          "sha256": "b36f124bc583b4c3446f60869fd73a9ec5093b792f7246cafc8dd72888b8085c"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/table=dim_resource/part-00000.parquet": {
+          "bytes": 242812,
+          "sha256": "ffa19d292e8441b4f92a26c626878dc6136d57ac76dd7faf8f26b5296e9bbecf"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/table=dim_student/part-00000.parquet": {
+          "bytes": 1019848,
+          "sha256": "22f2ef07d3128467a83b340c8806c863433d6f5c0a3f1b7c8e430d27c068a5ce"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/table=fact_activity_daily/part-00000.parquet": {
+          "bytes": 101999732,
+          "sha256": "8e4d39d3b84efcc7f8d2bf213f3a4965a81133e1828c731e93df94a3fff9aad1"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/table=fact_enrollment/part-00000.parquet": {
+          "bytes": 1130206,
+          "sha256": "4b11ed206aade1ffebda47fdcf2be8bce49c5008e475006e143847b6054bbbcf"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/table=kpi_weekly_engagement/part-00000.parquet": {
+          "bytes": 32348,
+          "sha256": "cd50bf3d07c6f9980239203325c525a7be06c2002203a5e998d636cd338a6afd"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/table=kpi_weekly_resource/part-00000.parquet": {
+          "bytes": 93231,
+          "sha256": "127ece80030535f002c2e94e9835e556eab1ecf7b9dd16ae12ed9a3d739d33b0"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/table=mart_weekly_engagement/part-00000.parquet": {
+          "bytes": 11511,
+          "sha256": "aeb5c8053478424b3f81cdd85db009059bbcded7e71bf35ff410b6df522cfe04"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/table=mart_weekly_resource/part-00000.parquet": {
+          "bytes": 24399,
+          "sha256": "c5f7cd4323f6624f8b0be1dfdcea6004c32b35abbc963a5da5af680e4515d438"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/table=stg_courses/part-00000.parquet": {
+          "bytes": 1452,
+          "sha256": "8f7b9c419b96a790aa4a24970e4cca91178a625915ebe7ba95d6489349aa6381"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/table=stg_student_registration/part-00000.parquet": {
+          "bytes": 1182980,
+          "sha256": "57672b684f90ecbba6151a97bdc15612cf3e0c4a10db29d34c7fe344225f272b"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/table=stg_student_vle/part-00000.parquet": {
+          "bytes": 36913705,
+          "sha256": "bb9d70da8d6c86e04979d66cd374339d3aedee6a3936d27bfe5cc51491470741"
+        },
+        "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/table=stg_vle/part-00000.parquet": {
+          "bytes": 31207,
+          "sha256": "2eaa8e6f690c3a9213f0218e9e297ca3b5e738edb8143712b859a1306165b34a"
+        }
+      },
+      "artifact": {
+        "bytes": 460861440,
+        "key": "gold/dataset_version=c5c9eb3e7b93645abb99eb6e147d4185b36f6b6f41c538011f13ef52d8f3b8fc/serving/dimensions.duckdb",
+        "sha256": "67105ae6c838849937aca466e3208bd8fd57250de702c7a62f125fb16659f591"
+      },
+      "total_rows": null,
+      "total_parquet_bytes": null,
+      "source": {},
+      "table_parquet_bytes_sum": 142688604,
+      "model_count": 14
+    }
+  },
+  "source_checkpoint_sha256": "f812ebf0487b799a10da4a76b78b76cf026c2a139bd3f0156966f10f15dd8ff0"
+}

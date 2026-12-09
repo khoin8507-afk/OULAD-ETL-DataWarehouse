@@ -1,0 +1,18 @@
+{
+  "baseline_commit": "671feb0360910ee181e03f53b9971613b789792b",
+  "policy": "No ETL locks/dependencies changed in G7; source preservation additionally enforced by exact release tree allowlist",
+  "sha256": {
+    "config/silver_dependencies.lock": "e1b7163508282c42106bbe869189995fb8fd3a3f47190c10ec1b9a4269787f1f",
+    "dbt/requirements.in": "bc412c1a42f2b6713d8d710c80589d866f50dbc20a3930a2eca579db7fe91994",
+    "dbt/requirements.lock": "108fb7c54078815f0aebf85cdb931e029fb8e7ccbd6cb340c058b48926761f0b",
+    "orchestration/gold_disk_profile.json": "49d7682774be7fc9a826d21f70b2ba3dca1c322968130fe34ce83d09f5381d88",
+    "orchestration/linux-locks/admin.lock": "c6296f6876b63000d0f88b55a6760edb0a1e7e02bc2a6eeeb106fbefa57edb12",
+    "orchestration/linux-locks/gold.lock": "458aa859c7ac6716ae9b5a3212c7a3161d04713dbc4c4d6a9b8f672c3cc20a0f",
+    "orchestration/linux-locks/prefect.lock": "696fdde01a91af7fb85f9bff7fe6af4417c28d9b98aa0a2a0a0e650c5a5e2a9d",
+    "orchestration/linux-locks/silver.lock": "6a5e817b8c37686b6004d3330295ba5cbd57a78001a2bfd284a709dac4f7686c",
+    "orchestration/requirements.in": "0b5b660ad7f2b062bff92c4a2ffad5a46e0fd4af6953bf77e0ce7e6fb841b100",
+    "orchestration/requirements.lock": "1c3c409309828df8e1b79d9d64ba28ac00e2587fbee95b64710afe862c7e7cb2",
+    "requirements-admin.txt": "18ade38d5295c6f0e787f2e33a0b7439cd002e7fd0bed22a03ed9303daf74df4",
+    "requirements.txt": "0616badfd6ec8ace59f3407458c5d1f3319d7e31403dc6e8f3ed3323b3501600"
+  }
+}

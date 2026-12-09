@@ -1,0 +1,97 @@
+{
+  "scope": "User-approved research product, not production-ready certification",
+  "baseline_G0_G6": "PASS accepted by user",
+  "requirements": [
+    {
+      "id": "R01",
+      "requirement": "Xử lý toàn bộ OULAD",
+      "delivered": "7 CSV; 7 bảng; 10.900.970 dòng; checksum 7/7",
+      "implementation": "scripts/run_bronze.py",
+      "evidence": "reports/final_system/research_metrics.json",
+      "status": "PASS",
+      "limits": "Số dòng có multiplicity, không phải số sinh viên duy nhất"
+    },
+    {
+      "id": "R02",
+      "requirement": "Medallion Bronze–Silver–Gold",
+      "delivered": "Ba lớp published, manifest và lineage Linux hợp lệ",
+      "implementation": "docs/architecture.md",
+      "evidence": "reports/final_system/manifest_inventory.json",
+      "status": "PASS",
+      "limits": "E2E Azure nối checkpoint nhiều Cloud run, không phải một run liên tục"
+    },
+    {
+      "id": "R03",
+      "requirement": "MinIO và Parquet",
+      "delivered": "Bronze 33.909.135 B; Silver 41.042.079 B; Gold 14 Parquet 142.688.604 B",
+      "implementation": "compose.yaml",
+      "evidence": "reports/final_system/manifest_inventory.json",
+      "status": "PASS",
+      "limits": "Dung lượng payload Parquet, không phải tổng volume/S3 overhead; DuckDB riêng 460.861.440 B"
+    },
+    {
+      "id": "R04",
+      "requirement": "Kiểm soát chất lượng",
+      "delivered": "244 Metric Registry; 7 bảng/75 cột Schema Contract; GX; 110 dbt tests",
+      "implementation": "docs/data_quality_rules.md",
+      "evidence": "reports/final_system/research_metrics.json",
+      "status": "PASS",
+      "limits": "244 metric không có nghĩa 244 native GX expectations; không nhân test IDs theo số rerun"
+    },
+    {
+      "id": "R05",
+      "requirement": "Giả danh hóa và bảo vệ",
+      "delivered": "HMAC-SHA-256 v1 ACTIVE; 28.785 student keys; 10.894.378 HMAC rows, mismatch 0; IAM/ACL",
+      "implementation": "docs/key_registry.md",
+      "evidence": "reports/orchestration/g5_acceptance.json",
+      "status": "PASS",
+      "limits": "Pseudonymization không phải anonymization tuyệt đối; key/registry và backup ngoài Git"
+    },
+    {
+      "id": "R06",
+      "requirement": "Star Schema và 7 KPI",
+      "delivered": "14 models = 4 staging + 4 dim + 2 fact + 2 mart + 2 views; KPI tolerance 1e-9",
+      "implementation": "dbt/README.md",
+      "evidence": "reports/final_system/research_metrics.json",
+      "status": "PASS",
+      "limits": "Không SUM distinct counts/AVG tỷ lệ giữa offering/week; mẫu số 0 → NULL"
+    },
+    {
+      "id": "R07",
+      "requirement": "Integrity, idempotency, rollback",
+      "delivered": "Manifest/SHA-256/lineage; CAS/ETag; stale/race/idempotency; rollback có approval",
+      "implementation": "src/gold/publication.py",
+      "evidence": "reports/orchestration/g5_acceptance.json",
+      "status": "PASS",
+      "limits": "Rollback contract và namespace tests, không tuyên bố rollback production mới trong G7"
+    },
+    {
+      "id": "R08",
+      "requirement": "Prefect Cloud",
+      "delivered": "Full CSV stages thực thi; hai reuse runs Completed; offline queue và request idempotency",
+      "implementation": "docs/prefect_operations.md",
+      "evidence": "reports/final_system/service_state.json",
+      "status": "PASS",
+      "limits": "flow.serve() Hobby; không pool/Serverless/schedule; deployments paused và runner stopped"
+    },
+    {
+      "id": "R09",
+      "requirement": "Microsoft Azure",
+      "delivered": "VM hiện có, Data Disk; thực thi Linux độc lập, secrets tmpfs và restore binding",
+      "implementation": "docs/technical_handover.md",
+      "evidence": "reports/final_system/service_state.json",
+      "status": "PASS",
+      "limits": "Không có continuous whole-pipeline peak; cost HTTP429 chưa có số liệu, không bằng 0"
+    },
+    {
+      "id": "R10",
+      "requirement": "Learning Analytics Dashboard",
+      "delivered": "Superset 6.1.0; 2 Dataset, 11 Chart, 4 filters, 7 KPI; import/bootstrap/restart PASS",
+      "implementation": "superset/README.md",
+      "evidence": "reports/superset/g6_acceptance.json",
+      "status": "PASS",
+      "limits": "SSH tunnel; snapshot read-only; bounded load không phải SLA; Clear All cần Apply"
+    }
+  ],
+  "G7_final_release": "Confirmed only by verified annotated v1.0.0-research-complete tag and final native checkpoint"
+}

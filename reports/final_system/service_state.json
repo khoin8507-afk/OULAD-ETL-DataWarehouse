@@ -1,0 +1,88 @@
+{
+  "status": "G7_HANDOVER_STATE_PASS",
+  "captured_utc": "2026-12-09T16:08:06Z",
+  "vm": {
+    "power_state": "VM running",
+    "auto_shutdown": "02:00 UTC+7",
+    "data_free_gib": 229.461
+  },
+  "containers": {
+    "oulad-g5-python": {
+      "id": "480d80a4ca262fbc2a361ed40441f365fee75553e2b68ee80157cc7590050032",
+      "image": "sha256:5e59aae31ff0e87511226be8e2b94d78c58f05216efda3b07dbbed938ec8583b",
+      "running": true,
+      "health": null,
+      "started_at": "2026-12-09T03:32:08.352867469Z",
+      "published_ports": 0,
+      "networks": [
+        "oulad-g5-isolated"
+      ]
+    },
+    "oulad-g5-minio": {
+      "id": "974e50295ecfaaa1a124e5ee2dad0a8bb69c7424748e77283c2ecbc6fdc2a4dd",
+      "image": "sha256:e326aef16902a197e76378cfec0301c1fdd2b98bbfdf90185bfa4969de5693be",
+      "running": true,
+      "health": null,
+      "started_at": "2026-12-09T03:32:07.978204812Z",
+      "published_ports": 0,
+      "networks": [
+        "oulad-g5-isolated"
+      ]
+    },
+    "oulad-g6-superset": {
+      "id": "5d64ee64db60d57f4620365ff5475cbbc4b48f2c47d7c9c7ad41a7692eb4883a",
+      "image": "sha256:676134ca86a7237b512c7641b13fb8a1c66849f74af97763e67d3058ae5989e7",
+      "running": true,
+      "health": "healthy",
+      "started_at": "2026-12-09T15:47:57.651964622Z",
+      "published_ports": 0,
+      "networks": [
+        "oulad-g6-internal"
+      ]
+    },
+    "oulad-g6-metadata": {
+      "id": "180f98633a209dbb42728383026a5bc2c217b8532e46219ca95fa3d1932df716",
+      "image": "sha256:d755a91aff87574a57060f86ecc0d55f83ccb51ceec6ec6f904c1210d018d998",
+      "running": true,
+      "health": "healthy",
+      "started_at": "2026-12-09T15:10:25.61021591Z",
+      "published_ports": 0,
+      "networks": [
+        "oulad-g6-internal"
+      ]
+    }
+  },
+  "prefect": {
+    "status": "PREFECT_HANDOVER_STATE_PASS",
+    "deployments": [
+      {
+        "id": "53d66dce-18bd-491a-a8d6-725e09c21e8d",
+        "name": "oulad-g5-azure-6bb3b15ebe99",
+        "paused": true,
+        "schedules": 0,
+        "work_pool": null
+      },
+      {
+        "id": "bcdca67f-794d-43b4-a2e6-77029e0e386d",
+        "name": "oulad-g5-etl-5b8951462747",
+        "paused": true,
+        "schedules": 0,
+        "work_pool": null
+      }
+    ],
+    "active_owned_runs": [],
+    "runner_stopped": true,
+    "cloud_writes": 0
+  },
+  "tmpfs": "present; values not read",
+  "key_and_profile_present": true,
+  "production_local_preserved": true,
+  "pointers_unchanged": true,
+  "cost": {
+    "actual_cost": null,
+    "status": "UNAVAILABLE_HTTP429_REUSED",
+    "new_cost_queries": 0,
+    "note": "Previous accepted rate-limit evidence retained; optional repeat omitted, not zero spend"
+  },
+  "after_shutdown": "Volatile tmpfs key/registry/Prefect profile lost; use approved restore/browser login if ETL needed; durable Gold serving and PostgreSQL retained"
+}

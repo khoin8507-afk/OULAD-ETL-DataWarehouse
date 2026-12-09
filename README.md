@@ -1,8 +1,10 @@
 # OULAD ETL và kho dữ liệu phân tích hoạt động học tập
 
+**Bàn giao sản phẩm kỹ thuật nghiên cứu:** G0–G6 đã nghiệm thu; G7 final acceptance/handover được đóng bằng annotated tag `v1.0.0-research-complete` sau release gates. Không tuyên bố production-ready. Bắt đầu tại [Final System Acceptance](FINAL_SYSTEM_ACCEPTANCE.md), [HANDOVER](HANDOVER.md), [ma trận mục tiêu](docs/final_requirements_matrix.md), [số liệu/benchmark](docs/research_evidence.md), [runbook](docs/technical_handover.md), [demo](docs/demo_and_dashboard_guide.md) và [bộ cập nhật báo cáo Word](docs/word_report_handover.md). Không chạy lại pipeline để mở Dashboard hoặc kiểm release.
+
 Đề tài NCKH: **Xây dựng pipeline ETL và kho dữ liệu phân tích hoạt động học tập từ bộ dữ liệu OULAD**.
 
-Bronze/Silver và Gold đã triển khai, kiểm định và công bố trên MinIO riêng tư. Gold có 14 dbt models: 4 staging, 4 dimension, 2 fact, 2 mart và 2 KPI views phục vụ 7 KPI tuần. Prefect Cloud Hobby đã chạy trên Windows/Azure Linux qua `flow.serve()`; G5.5 full CSV và G5.6 verification-only đã PASS. Superset 6.1.0 đã triển khai cách ly trên Azure: Gold DuckDB chỉ đọc, 2 Dataset, 11 Chart, 4 bộ lọc và đủ 7 KPI; G6.1–G6.4 đã PASS. Xem [nghiệm thu G6](docs/g6_acceptance.md) và [truy cập/khôi phục Dashboard](docs/superset_operations.md). Release G6 chỉ được xác nhận sau khi commit, clone và annotated tag được verify trên remote.
+Bronze/Silver và Gold đã triển khai, kiểm định và công bố trên MinIO riêng tư. Gold có 14 dbt models: 4 staging, 4 dimension, 2 fact, 2 mart và 2 KPI views phục vụ 7 KPI tuần. Prefect Cloud Hobby đã chạy trên Windows/Azure Linux qua `flow.serve()`; G5.5 full CSV và G5.6 verification-only đã PASS. Superset 6.1.0 đã triển khai cách ly trên Azure: Gold DuckDB chỉ đọc, 2 Dataset, 11 Chart, 4 bộ lọc và đủ 7 KPI; G6_COMPLETE đã PASS tại v0.4.0-superset-dashboard. Xem [nghiệm thu G6](docs/g6_acceptance.md) và [truy cập/khôi phục Dashboard](docs/superset_operations.md). Release G6 chỉ được xác nhận sau khi commit, clone và annotated tag được verify trên remote.
 
 G4.7 đã có bằng chứng 237 kiểm thử riêng biệt (127 fixture Gold + 110 dbt; gồm 234 đã chạy trước sửa read-back và 27 targeted có 24 bài chạy lại). Bản release bổ sung 3 kiểm thử archive; clone/venv mới phải chạy đủ 130 fixture. Không cộng các lượt trùng thành số bài độc lập. Git release chỉ được xác nhận khi commit, clone và remote verification thực thi thành công.
 
@@ -185,4 +187,4 @@ explicit approval-controlled operation, absent from the default flow.
 A code release does not re-certify an old dataset with a new processing fingerprint.
 Historical frozen producers/manifests remain immutable. Release identity and remote
 commit/tag must be verified by the release controller; evidence of G5 runtime PASS
-alone is not evidence of a completed Git release. No G6/Superset deployment occurs.
+alone is not evidence of a completed Git release. That G5 runtime batch did not deploy Superset; G6 subsequently completed at v0.4.0-superset-dashboard.

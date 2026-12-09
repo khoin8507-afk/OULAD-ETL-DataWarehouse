@@ -1,4 +1,8 @@
-# Current checkpoint — G6.4 PASS / G6.5 release gated (2026-12-09)
+# Current milestone — Final System Acceptance & Technical Handover (G7)
+
+G0–G6 PASS/user accepted. G6_COMPLETE: commit `671feb0360910ee181e03f53b9971613b789792b`, annotated tag `v0.4.0-superset-dashboard`, clean tree/remote/ACL verified. G7 completes the requirement matrix, classified data/benchmark/test ledger, safe Local/Azure/post-boot/demo runbooks and Word report material without editing Word or rerunning ETL. G7 read-only capture confirms both Prefect deployments paused, runner stopped, all four existing containers running and published pointers unchanged. Final tag target `v1.0.0-research-complete` only marks research-scope completion after native release gates, not production-readiness. See [Final System Acceptance](../FINAL_SYSTEM_ACCEPTANCE.md) and [handover](technical_handover.md). Older entries are historical evidence, not current authorization to rerun stages.
+
+# Historical G6 pre-release checkpoint (superseded)
 
 G5_COMPLETE was accepted at commit `001525b53d82c531ceae3a3be08850fad57b1819`, annotated tag `v0.3.0-prefect-orchestration`. G6.1–G6.4 passed: existing Superset/Gold read-only integration, seven KPI Dashboard, bounded operational acceptance, isolated import/bootstrap/export and Superset-only restart persistence. The current release target is `v0.4.0-superset-dashboard`, conditional on executed staging/secret/clone/remote gates. G7 is not started. See [G6 acceptance](g6_acceptance.md). Older checkpoints below are historical, not current authorization or pending work.
 

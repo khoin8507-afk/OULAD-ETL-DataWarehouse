@@ -1,3 +1,7 @@
+# G5 runtime evidence — final release subsequently accepted
+
+G5_COMPLETE was confirmed at commit `001525b53d82c531ceae3a3be08850fad57b1819`, annotated tag `v0.3.0-prefect-orchestration`, remote and final ACL gates PASS. The detailed record below and its JSON retain their original pre-release boundary; do not interpret historical pending fields as current blockers. Effective release ledger: [final system ledger](../reports/final_system/test_release_ledger.json).
+
 # G5 acceptance — evidence through G5.6, release gates pending
 
 G5.1–G5.4: dedicated Windows/Linux runtime and Hobby serve accepted. Locks:

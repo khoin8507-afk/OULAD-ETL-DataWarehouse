@@ -1,0 +1,18 @@
+# Ma trận mục tiêu nghiên cứu – sản phẩm – bằng chứng
+
+Phạm vi đề tài đã phê duyệt; không phải chứng nhận production-ready. G0–G6 đã được người dùng nghiệm thu. G7 chỉ tổng hợp/bàn giao và kiểm tra phần thiếu, không chạy lại Medallion.
+
+| ID / mục tiêu | Sản phẩm thực tế | Bằng chứng | Kết quả / giới hạn |
+|---|---|---|---|
+| R01 — Xử lý toàn bộ OULAD | 7 CSV; 7 bảng; 10.900.970 dòng; checksum 7/7 | [Sản phẩm](../scripts/run_bronze.py) · [Bằng chứng](../reports/final_system/research_metrics.json) | PASS. Số dòng có multiplicity, không phải số sinh viên duy nhất |
+| R02 — Medallion Bronze–Silver–Gold | Ba lớp published, manifest và lineage Linux hợp lệ | [Sản phẩm](../docs/architecture.md) · [Bằng chứng](../reports/final_system/manifest_inventory.json) | PASS. E2E Azure nối checkpoint nhiều Cloud run, không phải một run liên tục |
+| R03 — MinIO và Parquet | Bronze 33.909.135 B; Silver 41.042.079 B; Gold 14 Parquet 142.688.604 B | [Sản phẩm](../compose.yaml) · [Bằng chứng](../reports/final_system/manifest_inventory.json) | PASS. Dung lượng payload Parquet, không phải tổng volume/S3 overhead; DuckDB riêng 460.861.440 B |
+| R04 — Kiểm soát chất lượng | 244 Metric Registry; 7 bảng/75 cột Schema Contract; GX; 110 dbt tests | [Sản phẩm](../docs/data_quality_rules.md) · [Bằng chứng](../reports/final_system/research_metrics.json) | PASS. 244 metric không có nghĩa 244 native GX expectations; không nhân test IDs theo số rerun |
+| R05 — Giả danh hóa và bảo vệ | HMAC-SHA-256 v1 ACTIVE; 28.785 student keys; 10.894.378 HMAC rows, mismatch 0; IAM/ACL | [Sản phẩm](../docs/key_registry.md) · [Bằng chứng](../reports/orchestration/g5_acceptance.json) | PASS. Pseudonymization không phải anonymization tuyệt đối; key/registry và backup ngoài Git |
+| R06 — Star Schema và 7 KPI | 14 models = 4 staging + 4 dim + 2 fact + 2 mart + 2 views; KPI tolerance 1e-9 | [Sản phẩm](../dbt/README.md) · [Bằng chứng](../reports/final_system/research_metrics.json) | PASS. Không SUM distinct counts/AVG tỷ lệ giữa offering/week; mẫu số 0 → NULL |
+| R07 — Integrity, idempotency, rollback | Manifest/SHA-256/lineage; CAS/ETag; stale/race/idempotency; rollback có approval | [Sản phẩm](../src/gold/publication.py) · [Bằng chứng](../reports/orchestration/g5_acceptance.json) | PASS. Rollback contract và namespace tests, không tuyên bố rollback production mới trong G7 |
+| R08 — Prefect Cloud | Full CSV stages thực thi; hai reuse runs Completed; offline queue và request idempotency | [Sản phẩm](../docs/prefect_operations.md) · [Bằng chứng](../reports/final_system/service_state.json) | PASS. flow.serve() Hobby; không pool/Serverless/schedule; deployments paused và runner stopped |
+| R09 — Microsoft Azure | VM hiện có, Data Disk; thực thi Linux độc lập, secrets tmpfs và restore binding | [Sản phẩm](../docs/technical_handover.md) · [Bằng chứng](../reports/final_system/service_state.json) | PASS. Không có continuous whole-pipeline peak; cost HTTP429 chưa có số liệu, không bằng 0 |
+| R10 — Learning Analytics Dashboard | Superset 6.1.0; 2 Dataset, 11 Chart, 4 filters, 7 KPI; import/bootstrap/restart PASS | [Sản phẩm](../superset/README.md) · [Bằng chứng](../reports/superset/g6_acceptance.json) | PASS. SSH tunnel; snapshot read-only; bounded load không phải SLA; Clear All cần Apply |
+
+Các checkpoint/report cũ có trạng thái pending/fail-stop được giữ như lịch sử. Release đã nghiệm thu và hồ sơ cuối kế thừa tại [test/release ledger](../reports/final_system/test_release_ledger.json) xác định trạng thái có hiệu lực; không sửa lại trạng thái flow thất bại hoặc receipt lịch sử để tạo PASS.

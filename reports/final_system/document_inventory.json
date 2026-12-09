@@ -1,0 +1,19 @@
+{
+  "documents": [
+    "README.md",
+    "HANDOVER.md",
+    "FINAL_SYSTEM_ACCEPTANCE.md",
+    "docs/architecture.md",
+    "docs/research_progress.md",
+    "docs/g5_acceptance.md",
+    "docs/g6_acceptance.md",
+    "docs/technical_handover.md",
+    "docs/demo_and_dashboard_guide.md",
+    "docs/final_requirements_matrix.md",
+    "docs/research_evidence.md",
+    "docs/word_report_handover.md"
+  ],
+  "word_files_edited": false,
+  "runtime_code_modified": false,
+  "new_validator": "scripts/verify_handover.py"
+}

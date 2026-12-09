@@ -1,3 +1,7 @@
+# G6_COMPLETE — verified final release
+
+G6.4/G6.5 PASS accepted at commit `671feb0360910ee181e03f53b9971613b789792b`, annotated tag `v0.4.0-superset-dashboard`, remote, clean tree and final ACL gates PASS. The original acceptance narrative below describes the runtime/pre-release gate scope. The recorded G64 checkpoint remains historical; [effective release ledger](../reports/final_system/test_release_ledger.json) supersedes its pending G65 fields.
+
 # G6 — Apache Superset Learning Analytics acceptance
 
 G6.1–G6.4 PASS on 09/12/2026. The conditional G6.5 release target is annotated tag `v0.4.0-superset-dashboard`; release completion requires exact staging, secret scan, independent clone checks and remote commit/tag verification. This document does not substitute for those executed release gates. G7 is not started by this release.

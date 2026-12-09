@@ -1,0 +1,783 @@
+{
+  "measurement_kind": "Previously measured values, no new pipeline benchmark",
+  "local_silver": {
+    "source": "L2 benchmark accepted 2026-12-05",
+    "aggregate": [
+      {
+        "max_seconds": 94.750089,
+        "median_seconds": 87.138801,
+        "min_seconds": 85.379831,
+        "mode": "full",
+        "runs": 3,
+        "threads": 1
+      },
+      {
+        "max_seconds": 62.874952,
+        "median_seconds": 58.360601,
+        "min_seconds": 56.530957,
+        "mode": "reuse",
+        "runs": 3,
+        "threads": 1
+      },
+      {
+        "max_seconds": 62.319885,
+        "median_seconds": 62.319885,
+        "min_seconds": 62.319885,
+        "mode": "full",
+        "runs": 1,
+        "threads": 2
+      },
+      {
+        "max_seconds": 40.161631,
+        "median_seconds": 40.161631,
+        "min_seconds": 40.161631,
+        "mode": "reuse",
+        "runs": 1,
+        "threads": 2
+      },
+      {
+        "max_seconds": 3.054977,
+        "median_seconds": 2.914882,
+        "min_seconds": 2.87912,
+        "mode": "verify",
+        "runs": 3,
+        "threads": 1
+      }
+    ],
+    "os_cache": "uncontrolled; sequential warm OS cache; no cold-cache claim",
+    "resource_scope": "0.1 s sampled Python tree RSS, excludes Docker/MinIO/WSL2; observed descendant short-lived processes may be missed",
+    "full_runs": [
+      {
+        "threads": 1,
+        "trial": "t1-r1",
+        "elapsed_seconds": 94.750089,
+        "rss_tree_bytes_sampled": 1100709888
+      },
+      {
+        "threads": 1,
+        "trial": "t1-r2",
+        "elapsed_seconds": 85.379831,
+        "rss_tree_bytes_sampled": 1101008896
+      },
+      {
+        "threads": 1,
+        "trial": "t1-r3",
+        "elapsed_seconds": 87.138801,
+        "rss_tree_bytes_sampled": 1101606912
+      },
+      {
+        "threads": 2,
+        "trial": "t2-r1",
+        "elapsed_seconds": 62.319885,
+        "rss_tree_bytes_sampled": 1098752000
+      }
+    ]
+  },
+  "local_gold": {
+    "source_sha256": "5ebc2d6810c821e31c2c7ae0c85d8fbcc80e060550c4fe6851ef57c95b4292d8",
+    "n": 3,
+    "summary_seconds": {
+      "min": 1023.105598,
+      "median": 1112.193317,
+      "max": 1126.518493
+    },
+    "configuration": {
+      "threads": 1,
+      "duckdb_memory_limit": "1GB",
+      "spill_limit": "8GiB",
+      "resource_interval_seconds": 0.1,
+      "spill_interval_seconds": 0.25
+    },
+    "scope": "ETL after preflight through DB close, excludes report serialization/telemetry upload; phases inclusive, exclusive removes timed children",
+    "full_runs": [
+      {
+        "run": 1,
+        "elapsed_seconds": 1112.193317,
+        "observed_tree_rss_bytes": 1465249792,
+        "verify_only_reuse_seconds": 0.47503560000041034
+      },
+      {
+        "run": 2,
+        "elapsed_seconds": 1126.518493,
+        "observed_tree_rss_bytes": 1464430592,
+        "verify_only_reuse_seconds": 0.4541048999999475
+      },
+      {
+        "run": 3,
+        "elapsed_seconds": 1023.105598,
+        "observed_tree_rss_bytes": 1475747840,
+        "verify_only_reuse_seconds": 0.5240467000003264
+      }
+    ],
+    "limits": [
+      "OS cache uncontrolled; not cold builds",
+      "RSS/CPU observed Python tree; short-lived processes may be missed",
+      "Docker/MinIO/WSL2 resource totals not measured",
+      "spill sample is a lower bound",
+      "First two benchmark binary artifacts deliberately disposed; logs/contracts/reports retained",
+      "Phase-level rerun transforms differ from verify-only reuse"
+    ]
+  },
+  "azure_full_build": {
+    "bronze_full_csv_receipt_sha256": "f759e7c1b1874ac30ca8c5dc45dfb013930406235e3d4a38defae5117782813c",
+    "gold_segment": {
+      "cpu_percent_one_core": 84.57159300163718,
+      "cpu_seconds": 930.297681,
+      "final_data_free_gib": 231.796,
+      "measurement_limits": "5s samples; cgroup memory includes page cache; anonymous memory is not exact summed RSS; disk increment includes isolated S3/Docker writes; short peaks can be missed; no cold-cache claim",
+      "minimum_data_free_bytes": 242026278912,
+      "peak_anonymous_memory_sampled_bytes": 1797181440,
+      "peak_cache_sampled_bytes": 192347889,
+      "peak_cgroup_memory_sampled_bytes": 11038441472,
+      "peak_data_disk_increment_sampled_bytes": 10300682240,
+      "peak_spill_sampled_bytes": 7029915648,
+      "wall_seconds": 1100.0120111040014
+    },
+    "limits": "Segmented resumed execution, warm caches, 5s sampled Gold cgroup/volume measurements. Gold disk increment is not an independently measured total CSV-to-publication peak; retain each earlier sample stream for the full campaign envelope. No fabricated RSS or whole-pipeline duration.",
+    "processing_repeated": false,
+    "silver_performance": {
+      "clock": "time.perf_counter",
+      "contract": "oulad-performance-v1",
+      "cpu_percent_machine": 20.315,
+      "cpu_percent_one_core": 81.259,
+      "cpu_seconds_children_observed": 0,
+      "cpu_seconds_root": 85.391551,
+      "duckdb_threads": 1,
+      "elapsed_seconds": 105.086176,
+      "input_parquet_bytes": 33909135,
+      "logical_cpu_count": 4,
+      "memory": {
+        "observed_tree_private_bytes": null,
+        "observed_tree_rss_bytes": null,
+        "root_lifetime_peak_rss_bytes": null,
+        "root_rss_bytes": null
+      },
+      "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.41",
+      "output_parquet_bytes": 41042079,
+      "peak_interval_cpu_percent_one_core": null,
+      "phases": {
+        "bronze_read_verify": {
+          "calls": 1,
+          "exclusive_seconds": 0.351892,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.478909
+        },
+        "download_checksum_readback": {
+          "calls": 14,
+          "exclusive_seconds": 0.260153,
+          "parent_scopes": [
+            "bronze_read_verify",
+            "upload_readback_validation"
+          ],
+          "seconds": 0.260153
+        },
+        "great_expectations": {
+          "calls": 3,
+          "exclusive_seconds": 8.560432,
+          "parent_scopes": [
+            "pipeline",
+            "manifest_integrity_readback",
+            "publication_or_reuse_integrity"
+          ],
+          "seconds": 8.560432
+        },
+        "input_manifest_lineage": {
+          "calls": 1,
+          "exclusive_seconds": 0.225331,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.228352
+        },
+        "manifest_commit": {
+          "calls": 1,
+          "exclusive_seconds": 0.011613,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.011613
+        },
+        "manifest_integrity_readback": {
+          "calls": 2,
+          "exclusive_seconds": 0.013842,
+          "parent_scopes": [
+            "input_manifest_lineage",
+            "publication_or_reuse_integrity"
+          ],
+          "seconds": 0.038463
+        },
+        "minio_upload_parquet": {
+          "calls": 7,
+          "exclusive_seconds": 0.394181,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.394181
+        },
+        "normalize_view_definition": {
+          "calls": 1,
+          "exclusive_seconds": 0.005032,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.005032
+        },
+        "output_validation_combined_transform": {
+          "calls": 7,
+          "exclusive_seconds": 20.201137,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 20.201137
+        },
+        "parquet_checksum": {
+          "calls": 7,
+          "exclusive_seconds": 0.030334,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.030334
+        },
+        "parquet_materialization_combined_transform": {
+          "calls": 7,
+          "exclusive_seconds": 11.346631,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 11.346631
+        },
+        "pre_commit_integrity": {
+          "calls": 1,
+          "exclusive_seconds": 0.163191,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.163191
+        },
+        "pseudonymization_identity_materialization": {
+          "calls": 1,
+          "exclusive_seconds": 0.433965,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.433965
+        },
+        "publication_or_reuse_integrity": {
+          "calls": 1,
+          "exclusive_seconds": 0.020164,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.080344
+        },
+        "quality_lexical": {
+          "calls": 1,
+          "exclusive_seconds": 3.651175,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 3.651175
+        },
+        "quality_post_hmac": {
+          "calls": 1,
+          "exclusive_seconds": 13.593449,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 13.593449
+        },
+        "quality_typed_normalize_execution": {
+          "calls": 1,
+          "exclusive_seconds": 5.502258,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 5.502258
+        },
+        "schema_contract": {
+          "calls": 1,
+          "exclusive_seconds": 19.267634,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 19.267634
+        },
+        "silver_view_definition": {
+          "calls": 7,
+          "exclusive_seconds": 0.009158,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 0.009158
+        },
+        "upload_readback_validation": {
+          "calls": 7,
+          "exclusive_seconds": 20.935946,
+          "parent_scopes": [
+            "pipeline"
+          ],
+          "seconds": 21.069081
+        }
+      },
+      "resource_monitor_status": "UNAVAILABLE",
+      "resource_sample_errors": 0,
+      "resource_samples": 0,
+      "resource_scope": "Python + observed descendants; DuckDB threads are inside Python. Excludes Docker/MinIO/WSL2. Short-lived children may be missed; sampled RSS is a lower bound; lifetime root peak cannot be reset.",
+      "rows": 10900970,
+      "rows_per_second": 103733.625,
+      "sampling_interval_seconds": 0.1,
+      "scope": "ETL after preflight through DB close, excludes report serialization/telemetry upload; phases inclusive, exclusive removes timed children",
+      "unattributed_seconds": 0.10866
+    },
+    "silver_processing_seconds": 105.092
+  },
+  "azure_reuse": {
+    "cache": "warm/unspecified, no cold-cache claim",
+    "cgroup_cpu_seconds": 21.221219,
+    "host_wall_seconds": 37.801,
+    "interval_seconds": 2,
+    "minimum_free_bytes": 246949941248,
+    "peak_anonymous_sampled_bytes": 668069888,
+    "peak_cgroup_memory_sampled_bytes": 7340826624,
+    "peak_disk_increment_sampled_bytes": 61440,
+    "rss": "NOT_MEASURED; anonymous is not RSS",
+    "samples": 17,
+    "scope": "One idempotent reuse rerun plus reconciliation; original completed run and offline queue retained separately; NOT full build"
+  },
+  "cloud_reuse_runs": [
+    {
+      "flow_run_id": "06b195a9-996f-7241-8000-5b68df3def6e",
+      "seconds": 13.103905,
+      "state": "Completed"
+    },
+    {
+      "flow_run_id": "06b195cd-4ba6-7793-8000-9b63e1d99f1b",
+      "seconds": 9.177345,
+      "state": "Completed"
+    }
+  ],
+  "dashboard": {
+    "status": "G64_API_OPERATIONAL_PASS_NATIVE_AND_UI_PENDING",
+    "new_checks_passed": 21,
+    "checks": [
+      "KPI expressions unchanged from G6.3",
+      "reuse valid G6.3 45 checks",
+      "bootstrap inventory unchanged",
+      "read-only database capability flags",
+      "anonymous dashboard redirected to login",
+      "anonymous chart API denied",
+      "default explicit resource grain",
+      "multi_module_multi_week guarded active",
+      "multi_module_multi_week guarded rate",
+      "multi_module_multi_week guarded inactive",
+      "multi_module_multi_week guarded avg_clicks",
+      "multi_module_multi_week guarded avg_days",
+      "multi_module_multi_week explicit resource grain",
+      "all guarded active",
+      "all guarded rate",
+      "all guarded inactive",
+      "all guarded avg_clicks",
+      "all guarded avg_days",
+      "all explicit resource grain",
+      "12 light-load requests completed",
+      "inventory remains 2/11/1"
+    ],
+    "g63_checks_reused": 45,
+    "sequential_queries": [
+      {
+        "scope": "default",
+        "chart": "scope",
+        "seconds": 0.335966,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "default",
+        "chart": "clicks",
+        "seconds": 0.280207,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "default",
+        "chart": "active",
+        "seconds": 0.280335,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "default",
+        "chart": "rate",
+        "seconds": 0.275545,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "default",
+        "chart": "weekly",
+        "seconds": 0.28343,
+        "rows": 39,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "default",
+        "chart": "participation",
+        "seconds": 0.335571,
+        "rows": 39,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "default",
+        "chart": "inactive",
+        "seconds": 0.335154,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "default",
+        "chart": "avg_clicks",
+        "seconds": 0.279614,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "default",
+        "chart": "avg_days",
+        "seconds": 0.284983,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "default",
+        "chart": "resource_clicks",
+        "seconds": 0.283246,
+        "rows": 9,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "default",
+        "chart": "resource_share",
+        "seconds": 0.294234,
+        "rows": 9,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "multi_module_multi_week",
+        "chart": "scope",
+        "seconds": 0.281959,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "multi_module_multi_week",
+        "chart": "clicks",
+        "seconds": 0.27384,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "multi_module_multi_week",
+        "chart": "active",
+        "seconds": 0.279443,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "multi_module_multi_week",
+        "chart": "rate",
+        "seconds": 0.279539,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "multi_module_multi_week",
+        "chart": "weekly",
+        "seconds": 0.292222,
+        "rows": 78,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "multi_module_multi_week",
+        "chart": "participation",
+        "seconds": 0.333775,
+        "rows": 78,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "multi_module_multi_week",
+        "chart": "inactive",
+        "seconds": 0.283274,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "multi_module_multi_week",
+        "chart": "avg_clicks",
+        "seconds": 0.294711,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "multi_module_multi_week",
+        "chart": "avg_days",
+        "seconds": 0.278028,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "multi_module_multi_week",
+        "chart": "resource_clicks",
+        "seconds": 0.280989,
+        "rows": 11,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "multi_module_multi_week",
+        "chart": "resource_share",
+        "seconds": 0.288673,
+        "rows": 38,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "all",
+        "chart": "scope",
+        "seconds": 0.328037,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "all",
+        "chart": "clicks",
+        "seconds": 0.27386,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "all",
+        "chart": "active",
+        "seconds": 0.278856,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "all",
+        "chart": "rate",
+        "seconds": 0.284324,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "all",
+        "chart": "weekly",
+        "seconds": 0.35367,
+        "rows": 817,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "all",
+        "chart": "participation",
+        "seconds": 0.344811,
+        "rows": 817,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "all",
+        "chart": "inactive",
+        "seconds": 0.326283,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "all",
+        "chart": "avg_clicks",
+        "seconds": 0.283467,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "all",
+        "chart": "avg_days",
+        "seconds": 0.278545,
+        "rows": 1,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "all",
+        "chart": "resource_clicks",
+        "seconds": 0.279386,
+        "rows": 20,
+        "cache_bypassed": true
+      },
+      {
+        "scope": "all",
+        "chart": "resource_share",
+        "seconds": 0.570812,
+        "rows": 8613,
+        "cache_bypassed": true
+      }
+    ],
+    "query_summary": {
+      "n": 33,
+      "p50_seconds": 0.28343,
+      "p95_nearest_rank_seconds": 0.35367,
+      "max_seconds": 0.570812
+    },
+    "scope_batches": [
+      {
+        "scope": "default",
+        "eleven_queries_sequential_seconds": 3.268754
+      },
+      {
+        "scope": "multi_module_multi_week",
+        "eleven_queries_sequential_seconds": 3.167029
+      },
+      {
+        "scope": "all",
+        "eleven_queries_sequential_seconds": 3.606236
+      }
+    ],
+    "light_load": {
+      "max_concurrency": 2,
+      "requests": 12,
+      "elapsed_seconds": 2.73546,
+      "summary": {
+        "n": 12,
+        "p50_seconds": 0.346017,
+        "p95_nearest_rank_seconds": 0.416163,
+        "max_seconds": 0.416163
+      },
+      "queries": [
+        {
+          "scope": "light_load",
+          "chart": "clicks",
+          "seconds": 0.360165,
+          "rows": 1,
+          "cache_bypassed": true
+        },
+        {
+          "scope": "light_load",
+          "chart": "rate",
+          "seconds": 0.416163,
+          "rows": 1,
+          "cache_bypassed": true
+        },
+        {
+          "scope": "light_load",
+          "chart": "resource_share",
+          "seconds": 0.290546,
+          "rows": 9,
+          "cache_bypassed": true
+        },
+        {
+          "scope": "light_load",
+          "chart": "clicks",
+          "seconds": 0.292374,
+          "rows": 1,
+          "cache_bypassed": true
+        },
+        {
+          "scope": "light_load",
+          "chart": "rate",
+          "seconds": 0.365177,
+          "rows": 1,
+          "cache_bypassed": true
+        },
+        {
+          "scope": "light_load",
+          "chart": "resource_share",
+          "seconds": 0.322783,
+          "rows": 9,
+          "cache_bypassed": true
+        },
+        {
+          "scope": "light_load",
+          "chart": "clicks",
+          "seconds": 0.325929,
+          "rows": 1,
+          "cache_bypassed": true
+        },
+        {
+          "scope": "light_load",
+          "chart": "rate",
+          "seconds": 0.36713,
+          "rows": 1,
+          "cache_bypassed": true
+        },
+        {
+          "scope": "light_load",
+          "chart": "resource_share",
+          "seconds": 0.373593,
+          "rows": 9,
+          "cache_bypassed": true
+        },
+        {
+          "scope": "light_load",
+          "chart": "clicks",
+          "seconds": 0.305038,
+          "rows": 1,
+          "cache_bypassed": true
+        },
+        {
+          "scope": "light_load",
+          "chart": "rate",
+          "seconds": 0.331868,
+          "rows": 1,
+          "cache_bypassed": true
+        },
+        {
+          "scope": "light_load",
+          "chart": "resource_share",
+          "seconds": 0.398094,
+          "rows": 9,
+          "cache_bypassed": true
+        }
+      ]
+    },
+    "limits": [
+      "SSH transport included; local-PC monotonic wall clock",
+      "Chart cache bypassed (force=True); OS/DuckDB cache warm or uncontrolled",
+      "Sequential eleven-query batch is not browser render time",
+      "Small sample p95 is descriptive, not a capacity SLA",
+      "No cache flush, stress test, ETL run or student-level query"
+    ]
+  },
+  "ui_observation": {
+    "status": "UI_PASS",
+    "default_ready_observed_within_seconds": 5.652,
+    "multiple_scope_ready_observed_within_seconds": 6.268,
+    "multiple_scope": {
+      "modules": [
+        "AAA",
+        "BBB"
+      ],
+      "presentation": "2013J",
+      "weeks": [
+        1,
+        10
+      ],
+      "clicks": 151749,
+      "non_additive_cards": "NULL / No data",
+      "scope_instruction_visible": true
+    },
+    "default_restored": true,
+    "measurement_limit": "Observation upper bounds include native automation and sampling; not browser Performance API, no render p95 or SLA",
+    "clear_all_note": "Clear All briefly cleared active query masks while default selections remained visible; clicking Apply restored displayed default selection. Stable multi-scope acceptance uses explicit selections then Apply."
+  },
+  "actual_cost": {
+    "value": null,
+    "status": "UNAVAILABLE_HTTP429",
+    "new_cost_queries_G7": 0,
+    "planning_target_usd": [
+      20,
+      25
+    ],
+    "planning_target_is_actual_spend": false
+  },
+  "cross_environment_speedup": "NOT_COMPUTED; hardware, scopes, versions and cache conditions differ",
+  "full_continuous_pipeline_wall_seconds": null,
+  "continuous_whole_pipeline_peak_disk_bytes": null,
+  "memory_warning": "RSS, anonymous memory and cgroup usage (including page cache) are distinct. Sampled peaks may miss brief peaks.",
+  "missing_measure_normalization": "Azure Silver resource monitor was UNAVAILABLE. Original recorded zero memory/peak interval fields are represented as NULL here; accepted source evidence is unchanged."
+}
