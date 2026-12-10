@@ -1,0 +1,603 @@
+{
+  "baseline": "26b5bba368a5bb2594894cc9d2bd667a83536372",
+  "zip_count": 3,
+  "total_bytes": 320909,
+  "archives": [
+    {
+      "path": "historical/gold-671b060f/source.zip",
+      "bytes": 189909,
+      "sha256": "4f1a09d0bc2a4ba7736d79c5ab1e18fc98f16dac5a95c66925e2b7a72b823c6e",
+      "members": [
+        {
+          "name": "config/gold_test_registry.json",
+          "bytes": 647863,
+          "compressed_bytes": 100118
+        },
+        {
+          "name": "config/silver_schema_contract.json",
+          "bytes": 28151,
+          "compressed_bytes": 3347
+        },
+        {
+          "name": "dbt/dbt_project.yml",
+          "bytes": 425,
+          "compressed_bytes": 201
+        },
+        {
+          "name": "dbt/macros/stable_json_key.sql",
+          "bytes": 116,
+          "compressed_bytes": 100
+        },
+        {
+          "name": "dbt/models/dimensions/dim_course.sql",
+          "bytes": 239,
+          "compressed_bytes": 149
+        },
+        {
+          "name": "dbt/models/dimensions/dim_relative_day.sql",
+          "bytes": 836,
+          "compressed_bytes": 336
+        },
+        {
+          "name": "dbt/models/dimensions/dim_resource.sql",
+          "bytes": 370,
+          "compressed_bytes": 207
+        },
+        {
+          "name": "dbt/models/dimensions/dim_student.sql",
+          "bytes": 193,
+          "compressed_bytes": 140
+        },
+        {
+          "name": "dbt/models/dimensions/schema.yml",
+          "bytes": 2127,
+          "compressed_bytes": 316
+        },
+        {
+          "name": "dbt/models/facts/fact_activity_daily.sql",
+          "bytes": 968,
+          "compressed_bytes": 403
+        },
+        {
+          "name": "dbt/models/facts/fact_enrollment.sql",
+          "bytes": 386,
+          "compressed_bytes": 191
+        },
+        {
+          "name": "dbt/models/facts/schema.yml",
+          "bytes": 2778,
+          "compressed_bytes": 363
+        },
+        {
+          "name": "dbt/models/kpis/kpi_weekly_engagement.sql",
+          "bytes": 495,
+          "compressed_bytes": 243
+        },
+        {
+          "name": "dbt/models/kpis/kpi_weekly_resource.sql",
+          "bytes": 368,
+          "compressed_bytes": 218
+        },
+        {
+          "name": "dbt/models/kpis/schema.yml",
+          "bytes": 2480,
+          "compressed_bytes": 419
+        },
+        {
+          "name": "dbt/models/marts/mart_weekly_engagement.sql",
+          "bytes": 1714,
+          "compressed_bytes": 571
+        },
+        {
+          "name": "dbt/models/marts/mart_weekly_resource.sql",
+          "bytes": 898,
+          "compressed_bytes": 384
+        },
+        {
+          "name": "dbt/models/marts/schema.yml",
+          "bytes": 1788,
+          "compressed_bytes": 278
+        },
+        {
+          "name": "dbt/models/staging/schema.yml",
+          "bytes": 5092,
+          "compressed_bytes": 434
+        },
+        {
+          "name": "dbt/models/staging/sources.yml",
+          "bytes": 419,
+          "compressed_bytes": 195
+        },
+        {
+          "name": "dbt/models/staging/stg_courses.sql",
+          "bytes": 251,
+          "compressed_bytes": 171
+        },
+        {
+          "name": "dbt/models/staging/stg_student_registration.sql",
+          "bytes": 479,
+          "compressed_bytes": 243
+        },
+        {
+          "name": "dbt/models/staging/stg_student_vle.sql",
+          "bytes": 431,
+          "compressed_bytes": 246
+        },
+        {
+          "name": "dbt/models/staging/stg_vle.sql",
+          "bytes": 344,
+          "compressed_bytes": 209
+        },
+        {
+          "name": "dbt/profiles.yml.example",
+          "bytes": 326,
+          "compressed_bytes": 184
+        },
+        {
+          "name": "dbt/requirements.in",
+          "bytes": 86,
+          "compressed_bytes": 71
+        },
+        {
+          "name": "dbt/requirements.lock",
+          "bytes": 1210,
+          "compressed_bytes": 688
+        },
+        {
+          "name": "dbt/tests/dimension_day_contract.sql",
+          "bytes": 1302,
+          "compressed_bytes": 411
+        },
+        {
+          "name": "dbt/tests/dimension_mapping.sql",
+          "bytes": 1606,
+          "compressed_bytes": 447
+        },
+        {
+          "name": "dbt/tests/dimension_source_coverage.sql",
+          "bytes": 1143,
+          "compressed_bytes": 345
+        },
+        {
+          "name": "dbt/tests/fact_grain.sql",
+          "bytes": 321,
+          "compressed_bytes": 163
+        },
+        {
+          "name": "dbt/tests/fact_invariants.sql",
+          "bytes": 1547,
+          "compressed_bytes": 445
+        },
+        {
+          "name": "dbt/tests/fact_mapping.sql",
+          "bytes": 1693,
+          "compressed_bytes": 467
+        },
+        {
+          "name": "dbt/tests/fact_reconciliation.sql",
+          "bytes": 1163,
+          "compressed_bytes": 314
+        },
+        {
+          "name": "dbt/tests/kpi_weekly_contract.sql",
+          "bytes": 1540,
+          "compressed_bytes": 492
+        },
+        {
+          "name": "dbt/tests/kpi_weekly_grain.sql",
+          "bytes": 297,
+          "compressed_bytes": 166
+        },
+        {
+          "name": "dbt/tests/kpi_weekly_mapping.sql",
+          "bytes": 2324,
+          "compressed_bytes": 484
+        },
+        {
+          "name": "dbt/tests/mart_weekly_contract.sql",
+          "bytes": 2192,
+          "compressed_bytes": 598
+        },
+        {
+          "name": "dbt/tests/mart_weekly_grain.sql",
+          "bytes": 300,
+          "compressed_bytes": 165
+        },
+        {
+          "name": "dbt/tests/mart_weekly_mapping.sql",
+          "bytes": 3233,
+          "compressed_bytes": 849
+        },
+        {
+          "name": "dbt/tests/staging_row_counts.sql",
+          "bytes": 643,
+          "compressed_bytes": 155
+        },
+        {
+          "name": "scripts/benchmark_gold.py",
+          "bytes": 4663,
+          "compressed_bytes": 2030
+        },
+        {
+          "name": "scripts/profile_oulad.py",
+          "bytes": 21881,
+          "compressed_bytes": 7202
+        },
+        {
+          "name": "scripts/run_gold_dimensions.py",
+          "bytes": 11245,
+          "compressed_bytes": 3807
+        },
+        {
+          "name": "scripts/run_gold_facts.py",
+          "bytes": 13771,
+          "compressed_bytes": 4395
+        },
+        {
+          "name": "scripts/run_gold_kpis.py",
+          "bytes": 6340,
+          "compressed_bytes": 2380
+        },
+        {
+          "name": "scripts/run_gold_marts.py",
+          "bytes": 10811,
+          "compressed_bytes": 3701
+        },
+        {
+          "name": "scripts/run_gold_staging.py",
+          "bytes": 9986,
+          "compressed_bytes": 3535
+        },
+        {
+          "name": "scripts/run_gold_warehouse.py",
+          "bytes": 10190,
+          "compressed_bytes": 3753
+        },
+        {
+          "name": "scripts/verify_gold_acceptance.py",
+          "bytes": 1372,
+          "compressed_bytes": 638
+        },
+        {
+          "name": "src/extract/oulad.py",
+          "bytes": 4574,
+          "compressed_bytes": 1825
+        },
+        {
+          "name": "src/gold/__init__.py",
+          "bytes": 59,
+          "compressed_bytes": 61
+        },
+        {
+          "name": "src/gold/acceptance.py",
+          "bytes": 13799,
+          "compressed_bytes": 4200
+        },
+        {
+          "name": "src/gold/kpi_contract.py",
+          "bytes": 2913,
+          "compressed_bytes": 1176
+        },
+        {
+          "name": "src/gold/sources.py",
+          "bytes": 4075,
+          "compressed_bytes": 1555
+        },
+        {
+          "name": "src/gold/test_contract.py",
+          "bytes": 4615,
+          "compressed_bytes": 1603
+        },
+        {
+          "name": "src/load/credentials.py",
+          "bytes": 2762,
+          "compressed_bytes": 1098
+        },
+        {
+          "name": "src/load/private_config.py",
+          "bytes": 1329,
+          "compressed_bytes": 705
+        },
+        {
+          "name": "src/load/storage.py",
+          "bytes": 4637,
+          "compressed_bytes": 1804
+        },
+        {
+          "name": "src/transform/performance.py",
+          "bytes": 9702,
+          "compressed_bytes": 3142
+        },
+        {
+          "name": "tests/gold/registry_fixture.py",
+          "bytes": 606,
+          "compressed_bytes": 322
+        },
+        {
+          "name": "tests/gold/test_acceptance.py",
+          "bytes": 9096,
+          "compressed_bytes": 2446
+        },
+        {
+          "name": "tests/gold/test_dbt_selection.py",
+          "bytes": 3449,
+          "compressed_bytes": 1362
+        },
+        {
+          "name": "tests/gold/test_dimensions.py",
+          "bytes": 5311,
+          "compressed_bytes": 1762
+        },
+        {
+          "name": "tests/gold/test_fact_profile.py",
+          "bytes": 3143,
+          "compressed_bytes": 1263
+        },
+        {
+          "name": "tests/gold/test_facts.py",
+          "bytes": 4727,
+          "compressed_bytes": 1338
+        },
+        {
+          "name": "tests/gold/test_gold_sources.py",
+          "bytes": 3457,
+          "compressed_bytes": 1154
+        },
+        {
+          "name": "tests/gold/test_kpis.py",
+          "bytes": 6160,
+          "compressed_bytes": 1928
+        },
+        {
+          "name": "tests/gold/test_marts.py",
+          "bytes": 6413,
+          "compressed_bytes": 1930
+        },
+        {
+          "name": "tests/gold/test_required_test_contract.py",
+          "bytes": 5523,
+          "compressed_bytes": 1431
+        },
+        {
+          "name": "tests/gold/test_workspace.py",
+          "bytes": 2125,
+          "compressed_bytes": 773
+        }
+      ],
+      "references": [
+        "README.md",
+        "docs/architecture.md",
+        "tests/gold/test_historical_gold.py"
+      ],
+      "purpose": "Frozen accepted Gold producer; fingerprint reconstruction",
+      "recommendation": "KEEP in repository; no file moved/deleted",
+      "dynamic_consumers": [
+        "scripts/verify_historical_gold_source.py"
+      ]
+    },
+    {
+      "path": "historical/silver-2c46cbc5/source.zip",
+      "bytes": 69397,
+      "sha256": "1ea0a405b68af97ee765afc5f7fc845f72c5a0fc5e3e01e8c82054b95793acea",
+      "members": [
+        {
+          "name": "processing-identity.json",
+          "bytes": 33159,
+          "compressed_bytes": 5338
+        },
+        {
+          "name": "source/config/silver_dependencies.lock",
+          "bytes": 887,
+          "compressed_bytes": 511
+        },
+        {
+          "name": "source/config/silver_metric_registry.json",
+          "bytes": 98094,
+          "compressed_bytes": 5470
+        },
+        {
+          "name": "source/config/silver_schema_contract.json",
+          "bytes": 28151,
+          "compressed_bytes": 3347
+        },
+        {
+          "name": "source/requirements.txt",
+          "bytes": 91,
+          "compressed_bytes": 81
+        },
+        {
+          "name": "source/scripts/manage_key_registry.py",
+          "bytes": 3087,
+          "compressed_bytes": 1099
+        },
+        {
+          "name": "source/scripts/profile_oulad.py",
+          "bytes": 21881,
+          "compressed_bytes": 7202
+        },
+        {
+          "name": "source/scripts/run_silver.py",
+          "bytes": 3994,
+          "compressed_bytes": 1372
+        },
+        {
+          "name": "source/src/extract/bronze.py",
+          "bytes": 10973,
+          "compressed_bytes": 3440
+        },
+        {
+          "name": "source/src/extract/oulad.py",
+          "bytes": 4574,
+          "compressed_bytes": 1825
+        },
+        {
+          "name": "source/src/load/publication.py",
+          "bytes": 6732,
+          "compressed_bytes": 2106
+        },
+        {
+          "name": "source/src/load/storage.py",
+          "bytes": 4549,
+          "compressed_bytes": 1729
+        },
+        {
+          "name": "source/src/quality/metric_registry.py",
+          "bytes": 4734,
+          "compressed_bytes": 1660
+        },
+        {
+          "name": "source/src/quality/schema_contract.py",
+          "bytes": 12630,
+          "compressed_bytes": 3872
+        },
+        {
+          "name": "source/src/quality/silver.py",
+          "bytes": 10522,
+          "compressed_bytes": 3462
+        },
+        {
+          "name": "source/src/transform/key_registry.py",
+          "bytes": 17233,
+          "compressed_bytes": 4779
+        },
+        {
+          "name": "source/src/transform/normalize.py",
+          "bytes": 5112,
+          "compressed_bytes": 1636
+        },
+        {
+          "name": "source/src/transform/performance.py",
+          "bytes": 9702,
+          "compressed_bytes": 3142
+        },
+        {
+          "name": "source/src/transform/pseudonymize.py",
+          "bytes": 2722,
+          "compressed_bytes": 1078
+        },
+        {
+          "name": "source/src/transform/silver.py",
+          "bytes": 38229,
+          "compressed_bytes": 9235
+        },
+        {
+          "name": "source/src/transform/versioning.py",
+          "bytes": 14571,
+          "compressed_bytes": 4035
+        }
+      ],
+      "references": [
+        "README.md",
+        "docs/architecture.md",
+        "docs/minio_iam.md",
+        "docs/silver_versioning.md",
+        "tests/test_release_reproducibility.py"
+      ],
+      "purpose": "Frozen Silver source plus processing identity specification",
+      "recommendation": "KEEP in repository; no file moved/deleted",
+      "dynamic_consumers": [
+        "scripts/verify_historical_source.py"
+      ]
+    },
+    {
+      "path": "superset/exports/oulad-learning-analytics.zip",
+      "bytes": 61603,
+      "sha256": "89e44e27160fa394652fb06e36e3dcf0468a642c7f514d399efeab882b07efbd",
+      "members": [
+        {
+          "name": "dashboard_export_20261209T155329/metadata.yaml",
+          "bytes": 77,
+          "compressed_bytes": 77
+        },
+        {
+          "name": "dashboard_export_20261209T155329/dashboards/OULAD_Learning_Analytics_Dashboard_1.yaml",
+          "bytes": 16680,
+          "compressed_bytes": 16680
+        },
+        {
+          "name": "dashboard_export_20261209T155329/charts/Total_Clicks_luot_2.yaml",
+          "bytes": 2307,
+          "compressed_bytes": 2307
+        },
+        {
+          "name": "dashboard_export_20261209T155329/datasets/OULAD_Azure_Gold/kpi_weekly_engagement_1.yaml",
+          "bytes": 5167,
+          "compressed_bytes": 5167
+        },
+        {
+          "name": "dashboard_export_20261209T155329/databases/OULAD_Azure_Gold.yaml",
+          "bytes": 586,
+          "compressed_bytes": 586
+        },
+        {
+          "name": "dashboard_export_20261209T155329/charts/Active_Students_nguoi_trong_mot_grain_3.yaml",
+          "bytes": 2622,
+          "compressed_bytes": 2622
+        },
+        {
+          "name": "dashboard_export_20261209T155329/charts/Active_Student_Rate_4.yaml",
+          "bytes": 2737,
+          "compressed_bytes": 2737
+        },
+        {
+          "name": "dashboard_export_20261209T155329/charts/Inactive_Students_E_A_7.yaml",
+          "bytes": 2687,
+          "compressed_bytes": 2687
+        },
+        {
+          "name": "dashboard_export_20261209T155329/charts/Average_Clicks_per_Active_Student_8.yaml",
+          "bytes": 2757,
+          "compressed_bytes": 2757
+        },
+        {
+          "name": "dashboard_export_20261209T155329/charts/Tham_gia_Khong_tham_gia_tung_hoc_phanot_motuan_6.yaml",
+          "bytes": 3742,
+          "compressed_bytes": 3742
+        },
+        {
+          "name": "dashboard_export_20261209T155329/charts/Resource_Engagement_luot_theo_loai_tai_nguyen_10.yaml",
+          "bytes": 2730,
+          "compressed_bytes": 2730
+        },
+        {
+          "name": "dashboard_export_20261209T155329/datasets/OULAD_Azure_Gold/kpi_weekly_resource_2.yaml",
+          "bytes": 3067,
+          "compressed_bytes": 3067
+        },
+        {
+          "name": "dashboard_export_20261209T155329/charts/Average_Active_Days_ngay_nguoi_9.yaml",
+          "bytes": 2804,
+          "compressed_bytes": 2804
+        },
+        {
+          "name": "dashboard_export_20261209T155329/charts/Resource_Engagement_ty_trong_ung_grain_11.yaml",
+          "bytes": 3659,
+          "compressed_bytes": 3659
+        },
+        {
+          "name": "dashboard_export_20261209T155329/charts/Xu_huong_tuong_tac_theo_tuan_tuong_oi_5.yaml",
+          "bytes": 2785,
+          "compressed_bytes": 2785
+        },
+        {
+          "name": "dashboard_export_20261209T155329/charts/Pham_vi_KPI_Course_Presentation_Week_1.yaml",
+          "bytes": 3468,
+          "compressed_bytes": 3468
+        }
+      ],
+      "references": [
+        "FINAL_SYSTEM_ACCEPTANCE.md",
+        "docs/technical_handover.md",
+        "reports/final_system/evidence_index.json",
+        "tests/superset/test_dashboard.py"
+      ],
+      "purpose": "Official Superset export for isolated reproduction",
+      "recommendation": "KEEP in repository; no file moved/deleted",
+      "dynamic_consumers": [
+        "tests/superset/test_dashboard.py"
+      ]
+    }
+  ],
+  "files_moved": 0,
+  "files_deleted": 0
+}
