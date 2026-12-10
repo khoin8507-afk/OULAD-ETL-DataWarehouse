@@ -79,3 +79,6 @@ gold-verify.env
 /superset/home/
 /superset/warehouse/
 superset-login*.json
+
+# R1 synthetic CI venv; fixture output belongs in a new temp directory.
+/.venv-ci/
