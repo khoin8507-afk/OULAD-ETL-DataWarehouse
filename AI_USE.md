@@ -12,9 +12,11 @@ Không đưa credentials, API key, khóa HMAC, private backup/passphrase hoặc 
 
 ## Nguyễn Duy Phúc — MSSV 2324802010323 — GitHub `bishadow27`
 
-**Chờ chính Phúc xác nhận phạm vi sử dụng AI của mình.** Không suy đoán Phúc có/không sử dụng AI và không khai báo thay. Phúc sẽ review Pull Request của Khôi bằng tài khoản cá nhân; review chưa diễn ra thì không ghi là đã hoàn tất.
+Phúc sử dụng **OpenAI Codex (ChatGPT)** để khảo sát máy, cài và kiểm tra môi trường phát triển, đọc mã Superset, đề xuất phạm vi R1.4, hỗ trợ viết kiểm thử SQL/metadata/export và tích hợp bước kiểm thử Superset vào GitHub Actions. AI có tham gia tạo mã kiểm thử và văn bản khai báo này; không chỉ đưa hướng dẫn lý thuyết.
 
-Phúc có thể bổ sung bằng commit/PR riêng: công cụ đã dùng (nếu có), nhiệm vụ được hỗ trợ, nội dung đã tự kiểm tra và cách kiểm chứng. Phần việc thực tế qua GitHub trong R1 được thực hiện bằng tài khoản cá nhân, không sửa tác giả hoặc lịch sử commit cũ để tạo tỷ lệ đóng góp.
+Phúc tự xác nhận email Git `bishadow27@gmail.com`, dùng tài khoản `bishadow27` để merge PR #1 của Khôi và chịu trách nhiệm xem diff, kết quả test Local/CI trước khi chấp nhận các commit và PR của mình. Kiểm chứng R1.4 dùng fixture tổng hợp, kiểm tra âm có kiểm soát và CI Ubuntu cho DuckDB; không chạy lại OULAD thật hoặc chứng nhận lại G7. Windows chặn DLL DuckDB theo Application Control policy nên kết quả SQL thực thi phải lấy từ CI, không được ghi là đã chạy Local.
+
+Nội dung này chỉ khai báo phần việc và việc kiểm tra của Phúc; không khai báo thay Khôi, không sửa tác giả hoặc lịch sử commit cũ để tạo tỷ lệ đóng góp. Phúc xác nhận nội dung trước khi commit.
 
 ## Trách nhiệm và tỷ lệ
 
