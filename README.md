@@ -1,5 +1,72 @@
 # OULAD ETL và kho dữ liệu phân tích hoạt động học tập
 
+## R1 — CI và tài liệu sau bản nộp 1
+
+Bản nộp 1 được bảo toàn bởi `ban-nop-1`, cùng commit `26b5bba368a5bb2594894cc9d2bd667a83536372` với release `v1.0.0-research-complete`. R1 được thực hiện qua branch/PR riêng; không sửa lịch sử hoặc chứng nhận lại dữ liệu G7 chỉ bằng CI.
+
+- [CI tổng hợp](docs/ci.md): chạy 14 model và `dbt test` đúng 110 test trên fixture nhỏ; không cần raw OULAD, Azure, MinIO hoặc production secrets.
+- [Khai báo sử dụng AI](AI_USE.md); [kiểm kê ZIP và đề xuất lưu trữ](docs/historical_archive_review.md).
+- [Thiết lập/vận hành](docs/technical_handover.md), [dbt](dbt/README.md), [Dashboard](docs/superset_operations.md).
+
+### Yêu cầu và cài đặt để chạy CI tại máy mới
+
+| Thành phần | Phiên bản/phạm vi |
+|---|---|
+| Python Gold/CI | CPython 3.14.3; venv riêng |
+| dbt-core / dbt-duckdb / DuckDB | 1.12.8 / 1.11.1 / 1.5.4, từ `dbt/requirements.lock` |
+| GitHub Actions | Ubuntu 24.04, Python và Actions ghim phiên bản/commit |
+| Pipeline/Superset | Runtime riêng đã nghiệm thu; không cần khởi động để chạy CI |
+
+Từ root checkout, PowerShell:
+
+```powershell
+py -3.14 -m venv .venv-ci
+$ciPython = '.\.venv-ci\Scripts\python.exe'
+& $ciPython -c "import platform; assert platform.python_version() == '3.14.3'"
+& $ciPython -m pip install -r dbt/requirements.lock
+& $ciPython -m pip check
+& $ciPython -B -m unittest discover -s tests/gold -v
+$ciWork = Join-Path $env:TEMP ('oulad-ci-' + [guid]::NewGuid().ToString('N'))
+& $ciPython -B -m scripts.ci_dbt --work $ciWork
+```
+
+Không chạy CI bằng venv Silver hoặc Superset. Cần Internet để tải các package đã khóa; không cài đè lên runtime production. CI dùng profile/database tạm, không nạp `.env`/`.runtime.env` và không yêu cầu GitHub secrets.
+
+### Biến môi trường
+
+| Nhóm | Dùng khi nào | Cấu hình |
+|---|---|---|
+| `OULAD_GOLD_DUCKDB_PATH`, `OULAD_GOLD_SILVER_DIR` | dbt CI | Helper tự đặt về thư mục fixture mới; không dùng đường dẫn production |
+| `OULAD_RAW_DIR`, `S3_ENDPOINT`, `S3_BUCKET`, các prefix | Pipeline thật được phê duyệt riêng | Xem `.env.example`; dữ liệu/endpoint private ngoài Git |
+| `S3_*_CREDENTIALS_FILE`, HMAC key/registry paths | Runtime thật | File private ngoài repo; không đưa giá trị secret vào `.env.example` hoặc CI |
+| Prefect/Superset credentials | Vận hành dịch vụ đã nghiệm thu | Theo runbook private; không dùng trong CI |
+
+### Cấu trúc thư mục chính
+
+```text
+.github/workflows/   CI pull request và push main
+config/             schema, metric/test registry và dependency locks
+src/                logic Bronze/Silver/Gold và publication
+scripts/            CLI vận hành và ci_dbt.py tổng hợp
+dbt/               14 models, SQL tests, profile mẫu và Gold lock
+orchestration/      Prefect flows/runners
+superset/           bootstrap, cấu hình và export Dashboard
+tests/             fixture/unit/contract tests
+historical/         producer archives bất biến
+reports/            số liệu aggregate và bằng chứng đã loại secrets
+docs/              kiến trúc, nghiệm thu, vận hành, kiểm kê
+```
+
+<a id="thanh-vien-va-phan-cong-nhom-04"></a>
+### Thành viên và phân công — Nhóm 04
+
+| Thành viên | MSSV / GitHub | Đóng góp | Phần việc đã thống nhất trong báo cáo |
+|---|---|---:|---|
+| Nguyễn Nguyên Khôi | 2324802010262 / `khoin8507-afk` | 65% | Khảo sát OULAD, thiết kế kiến trúc; xây ETL Bronze/Silver/Gold, Star Schema dbt/DuckDB; chất lượng, bảo mật, giả danh hóa; Prefect Cloud/Azure; kiểm thử, xử lý lỗi, hiệu năng, tổng hợp thực nghiệm; báo cáo và thuyết trình. |
+| Nguyễn Duy Phúc | 2324802010323 / `bishadow27` | 35% | Cơ sở lý thuyết/công nghệ; hỗ trợ phân tích dữ liệu và kiểm thử; phối hợp KPI/Dashboard Superset; thu thập ảnh minh chứng, đánh giá thực nghiệm; báo cáo và chuẩn bị thuyết trình. |
+
+Tỷ lệ là phân công nhóm, không tính từ commit count. Đợt R1: Khôi triển khai CI và tài liệu trên `khoi/ci-and-docs`; Phúc review bằng tài khoản riêng và thực hiện phần việc GitHub qua PR riêng. Không tạo commit hộ Phúc hoặc viết lại lịch sử cũ. Phạm vi AI của Phúc **chờ chính Phúc xác nhận**; các việc R1 khác tiếp tục bình thường.
+
 **Bàn giao sản phẩm kỹ thuật nghiên cứu:** G0–G6 đã nghiệm thu; G7 final acceptance/handover được đóng bằng annotated tag `v1.0.0-research-complete` sau release gates. Không tuyên bố production-ready. Bắt đầu tại [Final System Acceptance](FINAL_SYSTEM_ACCEPTANCE.md), [HANDOVER](HANDOVER.md), [ma trận mục tiêu](docs/final_requirements_matrix.md), [số liệu/benchmark](docs/research_evidence.md), [runbook](docs/technical_handover.md), [demo](docs/demo_and_dashboard_guide.md) và [bộ cập nhật báo cáo Word](docs/word_report_handover.md). Không chạy lại pipeline để mở Dashboard hoặc kiểm release.
 
 Đề tài NCKH: **Xây dựng pipeline ETL và kho dữ liệu phân tích hoạt động học tập từ bộ dữ liệu OULAD**.
