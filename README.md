@@ -34,6 +34,8 @@ Không chạy CI bằng venv Silver hoặc Superset. Cần Internet để tải 
 
 ### Biến môi trường
 
+Các mẫu `.env.example`, `config/minio-admin.env.example` và `dbt/.env.example` để trống toàn bộ giá trị. Xem [hướng dẫn cấu hình và default công khai](docs/env_configuration.md) để sao chép vào file private mới, điền biến theo môi trường và chọn runtime bằng `--env`/`OULAD_RUNTIME_ENV_FILE`. Không ghi đè `.env` hoặc credential hiện có; CI không cần file env thật.
+
 | Nhóm | Dùng khi nào | Cấu hình |
 |---|---|---|
 | `OULAD_GOLD_DUCKDB_PATH`, `OULAD_GOLD_SILVER_DIR` | dbt CI | Helper tự đặt về thư mục fixture mới; không dùng đường dẫn production |
