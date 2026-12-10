@@ -34,6 +34,10 @@ jobs:
         run: |
           python -m pip install -r dbt/requirements.lock
           python -m pip check
+      - name: Env templates and mocked storage configuration
+        run: |
+          python -B -m unittest discover -s tests -p test_env_templates.py -v
+          python -B -m unittest discover -s tests -p test_storage.py -v
       - name: Existing synthetic Gold unit tests
         run: python -B -m unittest discover -s tests/gold -v
       - name: Superset regression tests on DuckDB
