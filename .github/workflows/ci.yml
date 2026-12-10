@@ -36,6 +36,8 @@ jobs:
           python -m pip check
       - name: Existing synthetic Gold unit tests
         run: python -B -m unittest discover -s tests/gold -v
+      - name: Superset regression tests on DuckDB
+        run: python -B -m unittest discover -s tests/superset -v
       - name: Execute all 14 models and the exact 110 dbt tests on synthetic data
         run: python -B -m scripts.ci_dbt --work "$RUNNER_TEMP/oulad-synthetic-ci"
       - name: Retain synthetic dbt evidence
